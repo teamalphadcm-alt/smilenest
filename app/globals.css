@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* SmileNest theme — every colour is drawn from the logo's orange and brown. */
+@theme inline {
+  --color-cream: #fdf8f3; /* page background (the logo's own backdrop) */
+  --color-sand: #f6eadc; /* soft panels */
+  --color-ink: #2e1a0f; /* espresso — headings, body text, dark sections */
+  --color-cocoa: #7a482c; /* the logo wordmark brown */
+  --color-muted: #6e5a4c; /* secondary text */
+  --color-peach: #f8d9b6; /* light orange tint */
+  --color-brand: #cf8c4a; /* the logo orange */
+  --color-brand-dark: #a4541a; /* burnt orange — links, accents, hovers */
+  --color-gold: #eaa53c; /* stars and highlights */
+
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-peach);
+  color: var(--color-ink);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Gradient that shows behind any image while it loads or if it fails */
+.img-fallback {
+  background: linear-gradient(135deg, #fbe6cc 0%, #f6eadc 55%, #f3cfa3 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
