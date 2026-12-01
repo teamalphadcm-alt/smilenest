@@ -1,74 +1,91 @@
 /* =====================================================================
-   SMILE NEST — SITE CONTENT
-   Every piece of text, number and image on the site lives in this file.
-   Edit here; the pages update automatically.
+   SMILENEST — SITE CONTENT
+   Every piece of text, link and image path on the site lives in this file
+   (blog articles live in lib/blog.ts). Edit here; the pages update
+   automatically.
 
-   ⚠️ BEFORE LAUNCH: replace every item marked PLACEHOLDER with the
-   clinic's real details (address, phone, doctors, prices, stats,
-   reviews and before/after photos).
+   IMAGES: every photo is a local file under /public/images. To use your
+   own photo, replace the file with one of the SAME NAME. A full list of
+   files and recommended sizes is in /public/images/README.md.
    ===================================================================== */
 
-const u = (id: string, w = 1200) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
-
-/* ---------- Clinic details (PLACEHOLDER) ---------- */
+/* ---------- Clinic details ---------- */
 export const SITE = {
-  name: "Smile Nest",
-  tagline: "Modern dentistry, gently done.",
-  url: "https://smilenest.in", // PLACEHOLDER — the live domain
-  phone: "+91 98765 43210", // PLACEHOLDER
-  phoneHref: "tel:+919876543210",
-  whatsapp: "919876543210", // PLACEHOLDER — digits only, with country code
-  email: "hello@smilenest.in", // PLACEHOLDER
+  name: "SmileNest Dental Clinic",
+  short: "SmileNest",
+  tagline: "Where every smile finds a home.",
+  url: "https://www.smilenestclinic.com",
+  phone: "+91 90364 27576",
+  phoneHref: "tel:+919036427576",
+  whatsapp: "919036427576", // digits only, with country code
+  email: "smilenestclinic@gmail.com",
   address: {
-    line1: "12, 100 Feet Road, Indiranagar", // PLACEHOLDER
+    line1: "2nd Floor, Swathi Sapphire Commercial Complex, Borewell Rd, beside Union Bank, Palm Meadows, Nallurhalli Circle",
+    area: "Whitefield",
     city: "Bengaluru",
     region: "Karnataka",
-    postal: "560038",
+    postal: "560066",
     country: "IN",
   },
+  geo: { lat: 12.9784, lng: 77.7389 }, // approximate — update from Google Maps if needed
   mapEmbed:
-    "https://www.google.com/maps?q=Indiranagar%2C%20Bengaluru&output=embed", // PLACEHOLDER
+    "https://www.google.com/maps?q=SmileNest%20Dental%20Clinic%20Nallurhalli%20Bengaluru&output=embed",
+  mapLink: "https://www.google.com/maps/search/?api=1&query=SmileNest+Dental+Clinic+Nallurhalli+Bengaluru",
+  reviewLink: "https://www.google.com/maps/search/?api=1&query=SmileNest+Dental+Clinic+Nallurhalli+Bengaluru", // replace with your Google review link
   hours: [
-    { day: "Monday – Friday", time: "9:30 AM – 8:30 PM" },
-    { day: "Saturday", time: "9:30 AM – 6:00 PM" },
-    { day: "Sunday", time: "By appointment" },
+    { day: "Monday – Sunday", time: "10:00 AM – 8:00 PM" },
   ],
   social: {
-    instagram: "https://instagram.com/",
-    facebook: "https://facebook.com/",
-    youtube: "https://youtube.com/",
+    instagram: "", // e.g. "https://www.instagram.com/smilenestclinic" — empty hides the icon
+    facebook: "",
   },
 };
 
-/* ---------- Images (swap any URL for your own /public files) ---------- */
-export const IMG = {
-  heroMain: u("1606811971618-4486d14f3f99", 1400),
-  heroSmall: u("1588776814546-1ffcf47267a5", 800),
-  clinic: u("1629909613654-28e377c37b09", 1400),
-  chair: u("1598256989800-fe5f95da9787", 1200),
-  tools: u("1609840114035-3c981b782dfe", 1200),
-  smile1: u("1468493858157-0da44aaf1d13", 1000),
-  smile2: u("1494790108377-be9c29b29330", 1000),
-  smile3: u("1500648767791-00dcc994a43e", 1000),
-  doctor1: u("1559839734-2b71ea197ec2", 900),
-  doctor2: u("1612349317150-e413f6a5b16d", 900),
-  doctor3: u("1594824476967-48c8b964273f", 900),
-  doctor4: u("1537368910025-700350fe46c7", 900),
+/* ---------- Enquiry pop-up ---------- */
+export const ENQUIRY = {
+  enabled: true,
+  firstOpenAfterSeconds: 2, // first pop-up, shortly after the site is opened (0 = don't auto-open)
+  reopenEverySeconds: 40, // re-opens this long after it is closed (0 = don't re-open). Stops once an enquiry is sent.
+  hideOn: ["/contact"], // pages where the pop-up and button are hidden
+  title: "Book your consultation",
+  sub: "Leave your details and our team will call you back to confirm a convenient slot.",
+  offer: "Open 7 days · 10 AM – 8 PM", // small highlight line; set to "" to hide
 };
+
+export const WHATSAPP_LINK =(msg = "Hi SmileNest, I'd like to book an appointment.") =>
+  `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;
+
+/* ---------- Images (local files — see /public/images/README.md) ---------- */
+export const IMG = {
+  clinic: "/images/clinic/clinic-interior.jpg",
+  treatmentRoom: "/images/clinic/treatment-room.jpg",
+  reception: "/images/clinic/reception.jpg",
+  instruments: "/images/clinic/instruments.jpg",
+  kids: "/images/clinic/kids-dentistry.jpg",
+};
+
+/* Clinic photo gallery on the Results page */
+export const GALLERY_PHOTOS = [
+  { src: "/images/gallery/gallery-1.jpg", alt: "Patient smiling after treatment at SmileNest", span: "md:row-span-2" },
+  { src: "/images/gallery/gallery-2.jpg", alt: "Treatment room at SmileNest Dental Clinic", span: "" },
+  { src: "/images/gallery/gallery-3.jpg", alt: "A bright, confident smile", span: "" },
+  { src: "/images/gallery/gallery-4.jpg", alt: "Dentist with a patient in Whitefield", span: "md:row-span-2" },
+  { src: "/images/gallery/gallery-5.jpg", alt: "Happy patient after a check-up", span: "" },
+  { src: "/images/gallery/gallery-6.jpg", alt: "Sterilised dental instruments", span: "" },
+];
 
 /* ---------- Navigation ---------- */
 export const NAV = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/services", hasMenu: true },
   { label: "About", href: "/about" },
-  { label: "Results", href: "/results" },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Services", href: "/services", hasMenu: true },
+  { label: "Doctors", href: "/team" },
+  { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ];
 
-/* ---------- Results gallery cards ---------- */
+/* ---------- Results fan (home page) ---------- */
 export type GalleryCard = {
   src: string;
   alt: string;
@@ -77,277 +94,572 @@ export type GalleryCard = {
   glow?: boolean;
 };
 
-/* Results section photos. To use your own, replace the files in
-   /public/images/results (keep the same names) and update each "alt" description. */
+/* Home "Results" photos. Every card is the same portrait size (3:4);
+   portrait photos fit best — wide photos are trimmed at the sides. */
 export const GALLERY: GalleryCard[] = [
-  { src: "/images/results/result-1.jpg", alt: "Result photo 1", rotate: -6, y: -10 },
-  { src: "/images/results/result-2.jpg", alt: "Result photo 2", rotate: -3, y: 20 },
-  { src: "/images/results/result-3.jpg", alt: "Result photo 3", rotate: 2, y: -5 },
-  { src: "/images/results/result-4.jpg", alt: "Result photo 4", rotate: 5, y: 25 },
-  { src: "/images/results/result-5.jpg", alt: "Result photo 5", rotate: -4, y: -15, glow: true },
+  { src: "/images/results/result-1.jpg", alt: "Smile result at SmileNest 1", rotate: -6, y: -10 },
+  { src: "/images/results/result-2.jpg", alt: "Smile result at SmileNest 2", rotate: -3, y: 20 },
+  { src: "/images/results/result-3.jpg", alt: "Smile result at SmileNest 3", rotate: 2, y: -5 },
+  { src: "/images/results/result-4.jpg", alt: "Smile result at SmileNest 4", rotate: 5, y: 25 },
+  { src: "/images/results/result-5.jpg", alt: "Smile result at SmileNest 5", rotate: -4, y: -15, glow: true },
 ];
 
-/* ---------- Stats (PLACEHOLDER numbers) ---------- */
-export const STATS = [
-  { value: 12, suffix: "+", label: "Years of practice" },
-  { value: 8000, suffix: "+", label: "Patients treated" },
-  { value: 4.9, suffix: "★", label: "Average Google rating", decimals: 1 },
-  { value: 6, suffix: "", label: "Specialists in-house" },
+/* ---------- Stats ---------- */
+export const STATS: { value: number; suffix: string; label: string; decimals?: number }[] = [
+  { value: 500, suffix: "+", label: "Happy patients" },
+  { value: 14, suffix: "", label: "Dental services under one roof" },
+  { value: 7, suffix: "", label: "Days a week, 10 AM – 8 PM" },
+  { value: 2, suffix: "", label: "Specialist (MDS) doctors" },
 ];
 
-/* ---------- Treatments (each has its own page) ---------- */
-export type Treatment = {
+/* ---------- Services ----------
+   Each entry gets its own page at /services/<slug> automatically.
+   These are the 14 services on the clinic flyer.
+   `featured: true` services appear as large picture cards on the home page.
+   The photo at /public/images/services/<slug>.jpg is used for the cards,
+   the menu thumbnails and the page header. */
+export type Service = {
   slug: string;
   name: string;
   short: string;
-  icon: "sparkles" | "smile" | "anchor" | "sun" | "shield" | "baby";
   image: string;
+  featured?: boolean;
+  doctors?: string[]; // doctor names (from TEAM) shown as "Your specialist"
+  category: "Preventive" | "Restorative" | "Cosmetic" | "Specialist";
+  seoTitle: string;
+  metaDescription: string;
   intro: string;
   benefits: string[];
   steps: { title: string; text: string }[];
   duration: string;
-  priceFrom: string;
   faqs: { q: string; a: string }[];
 };
 
-export const TREATMENTS: Treatment[] = [
+const img = (slug: string) => `/images/services/${slug}.jpg`;
+
+export const SERVICES: Service[] = [
   {
-    slug: "cosmetic-dentistry",
-    name: "Cosmetic Dentistry",
-    short: "Veneers, bonding and smile design shaped to your face.",
-    icon: "sparkles",
-    image: IMG.smile2,
+    slug: "general-dentistry",
+    name: "General Dentistry",
+    short: "Check-ups, fillings and everyday care for the whole family.",
+    image: img("general-dentistry"),
+    category: "Preventive",
+    seoTitle: "Family Dentist & General Dentistry in Whitefield",
+    metaDescription:
+      "Family dentist in Whitefield, Bengaluru for check-ups, tooth-coloured fillings, X-rays and preventive care for children, adults and seniors at SmileNest.",
     intro:
-      "A great smile isn't about perfect white squares. We design around your face, lip line and personality — then plan every millimetre digitally before we touch a tooth.",
+      "Regular dental check-ups catch small problems before they become painful or expensive. We care for every member of your family, from toddlers to grandparents, under one roof.",
     benefits: [
-      "Digital smile preview before treatment begins",
-      "Porcelain veneers and composite bonding options",
-      "Minimal-prep techniques that protect natural enamel",
-      "Shade-matched to look natural in daylight and photos",
+      "Comprehensive dental examinations",
+      "Tooth-coloured, mercury-free fillings",
+      "Digital X-rays when needed",
+      "Oral cancer screening",
+      "Care for all ages",
     ],
     steps: [
-      { title: "Smile consultation", text: "Photos, scans and a conversation about what you'd like to change." },
-      { title: "Digital design", text: "We build a preview of your new smile and refine it with you." },
-      { title: "Trial smile", text: "A temporary mock-up lets you test the look before committing." },
-      { title: "Final placement", text: "Veneers or bonding are placed, polished and checked for bite." },
+      { title: "Examination", text: "A thorough check of teeth, gums, bite and soft tissues." },
+      { title: "Diagnosis", text: "We explain what we find in plain language." },
+      { title: "Treatment", text: "Fillings or other care done gently, often the same day." },
+      { title: "Prevention plan", text: "A simple routine to keep your mouth healthy." },
     ],
-    duration: "2–3 visits over 2–4 weeks",
-    priceFrom: "₹6,500 per tooth",
+    duration: "30–45 minutes for a check-up",
     faqs: [
-      { q: "Do veneers damage my teeth?", a: "Modern minimal-prep veneers remove very little enamel. In some cases no preparation is needed at all." },
-      { q: "How long do veneers last?", a: "Porcelain veneers typically last 10–15 years with good care and regular check-ups." },
+      { q: "How often should I get a dental check-up?", a: "Every six months for most people. We may suggest a different schedule if your teeth or gums need it." },
+      { q: "Do you treat the whole family?", a: "Yes. We care for children, teens, adults and seniors, and you can book family appointments together." },
     ],
   },
   {
-    slug: "clear-aligners",
-    name: "Clear Aligners",
-    short: "Straighten teeth discreetly — no wires, no brackets.",
-    icon: "smile",
-    image: IMG.smile1,
+    slug: "teeth-cleaning-polishing",
+    name: "Teeth Cleaning & Polishing",
+    short: "Professional scaling and polishing for fresh, healthy teeth.",
+    image: img("teeth-cleaning-polishing"),
+    category: "Preventive",
+    seoTitle: "Teeth Cleaning & Polishing in Whitefield",
+    metaDescription:
+      "Professional teeth cleaning, scaling and polishing in Whitefield, Bengaluru. Remove tartar and stains, prevent gum disease and freshen your breath at SmileNest.",
     intro:
-      "Invisible, removable aligners that move your teeth gradually. Most people around you won't even notice you're wearing them.",
+      "Even with good brushing, tartar builds up where a toothbrush can't reach. Professional cleaning (scaling) and polishing removes it, protects your gums and leaves your teeth feeling smooth and fresh.",
     benefits: [
-      "Nearly invisible, removable trays",
-      "3D scan instead of messy impressions",
-      "See your final result before you start",
-      "Fewer clinic visits than braces",
+      "Removes tartar and surface stains",
+      "Helps prevent gum disease and bad breath",
+      "Ultrasonic scaling for comfort",
+      "Polishing for a smooth, bright finish",
+      "Personalised brushing and flossing tips",
     ],
     steps: [
-      { title: "3D scan", text: "A quick intraoral scan maps every tooth in minutes." },
-      { title: "Treatment plan", text: "You see a simulation of how your teeth will move, stage by stage." },
-      { title: "Wear your aligners", text: "Switch to a new set every 1–2 weeks, about 22 hours a day." },
-      { title: "Retain the result", text: "Retainers keep your new smile stable for the long term." },
+      { title: "Check", text: "We look at your gums and where tartar has built up." },
+      { title: "Scaling", text: "Tartar is gently removed with an ultrasonic scaler." },
+      { title: "Polishing", text: "Teeth are polished to remove stains and smooth the surface." },
+      { title: "Advice", text: "Simple tips to keep teeth clean until your next visit." },
     ],
-    duration: "6–18 months, depending on the case",
-    priceFrom: "₹75,000",
+    duration: "30–45 minutes",
     faqs: [
-      { q: "Are aligners painful?", a: "You'll feel gentle pressure for a day or two with each new set. Most patients describe it as mild." },
-      { q: "Can I eat with aligners?", a: "Remove them to eat and drink anything other than water, then brush before putting them back." },
+      { q: "Does scaling damage enamel?", a: "No. Scaling removes hardened deposits from the tooth surface; it does not remove enamel." },
+      { q: "How often should I get my teeth cleaned?", a: "Every six months for most people, or more often if you have gum problems." },
     ],
   },
   {
     slug: "dental-implants",
     name: "Dental Implants",
     short: "Permanent, natural-feeling replacements for missing teeth.",
-    icon: "anchor",
-    image: IMG.chair,
+    image: img("dental-implants"),
+    doctors: ["Dr. Moumita Chakraborty", "Dr. Urvashi Singh"],
+    featured: true,
+    category: "Specialist",
+    seoTitle: "Dental Implants in Whitefield, Bengaluru",
+    metaDescription:
+      "Specialist-led dental implants in Whitefield, Bengaluru. Replace one or more missing teeth with natural-looking, long-lasting implants at SmileNest Dental Clinic.",
     intro:
-      "An implant replaces the root as well as the crown, so it looks, feels and chews like a natural tooth — and protects the bone around it.",
+      "A dental implant replaces a missing tooth from the root up, so it looks, feels and chews like a natural tooth. Implant treatment at SmileNest is planned and placed by Dr. Moumita Chakraborty, Maxillofacial Prosthodontist and Oral Implantologist.",
     benefits: [
-      "Guided surgery planned on a 3D CBCT scan",
-      "Premium implant systems with long-term warranties",
-      "Single tooth, bridge or full-arch options",
-      "Preserves jawbone and facial structure",
+      "Led by a specialist Oral Implantologist (MDS)",
+      "Replace a single tooth, several teeth or a full arch",
+      "Protects the jawbone and neighbouring teeth",
+      "Natural-looking crowns matched to your smile",
+      "A long-term solution with proper care",
     ],
     steps: [
-      { title: "3D assessment", text: "A CBCT scan checks bone volume and plans the ideal position." },
-      { title: "Implant placement", text: "A comfortable, local-anaesthetic procedure — often under an hour." },
-      { title: "Healing", text: "The implant fuses with the bone over 8–12 weeks." },
-      { title: "Crown fitting", text: "A custom ceramic crown completes your new tooth." },
+      { title: "Assessment", text: "A detailed examination and X-rays to check bone and gum health." },
+      { title: "Implant placement", text: "The implant is placed gently under local anaesthesia." },
+      { title: "Healing", text: "The implant bonds with the jawbone over the following weeks." },
+      { title: "Crown fitting", text: "A custom-made crown completes your new tooth." },
     ],
-    duration: "3–4 months end to end",
-    priceFrom: "₹35,000 per implant",
+    duration: "Usually 3–6 months from start to finish",
     faqs: [
-      { q: "Does implant surgery hurt?", a: "The area is fully numbed. Most patients report less discomfort than an extraction." },
-      { q: "Am I too old for implants?", a: "Age is rarely a barrier. What matters is general health and bone quality, which we assess first." },
+      { q: "Does getting a dental implant hurt?", a: "The area is fully numbed, so you feel pressure rather than pain. Most patients say it was easier than an extraction, and any soreness afterwards settles in a few days." },
+      { q: "Am I too old for dental implants?", a: "Age is rarely a barrier. What matters is your general health and bone quality, which we check before recommending an implant." },
+      { q: "How long do dental implants last?", a: "With good brushing, flossing and regular check-ups, implants can last many years — often a lifetime." },
+    ],
+  },
+  {
+    slug: "cosmetic-dentistry",
+    name: "Cosmetic Dentistry",
+    short: "Smile makeovers planned for function and beauty.",
+    image: img("cosmetic-dentistry"),
+    doctors: ["Dr. Moumita Chakraborty", "Dr. Urvashi Singh"],
+    featured: true,
+    category: "Cosmetic",
+    seoTitle: "Cosmetic Dentistry & Smile Makeover in Whitefield",
+    metaDescription:
+      "Smile makeovers and cosmetic dentistry in Whitefield, Bengaluru — veneers, bonding, whitening and gum contouring planned by specialists at SmileNest.",
+    intro:
+      "Cosmetic dentistry improves the shape, colour and alignment of your teeth. Every smile makeover at SmileNest is planned around your face and focuses on both function and beauty.",
+    benefits: [
+      "Personalised smile design",
+      "Veneers, bonding and tooth reshaping",
+      "Laser gum contouring for an even smile",
+      "Combined with whitening or braces when needed",
+      "Natural-looking, confident results",
+    ],
+    steps: [
+      { title: "Consultation", text: "We listen to what you'd like to change about your smile." },
+      { title: "Smile planning", text: "We explain every option clearly and plan the makeover with you." },
+      { title: "Treatment", text: "Treatment is carried out in comfortable, well-paced visits." },
+      { title: "Follow-up", text: "Ongoing care to keep your new smile looking its best." },
+    ],
+    duration: "From a single visit to a few weeks, depending on the plan",
+    faqs: [
+      { q: "What does a smile makeover include?", a: "It depends on your smile. It can combine whitening, veneers, crowns, gum contouring and alignment — we plan it with you after a consultation." },
+      { q: "Will the result look natural?", a: "Yes. Every makeover is planned to suit your face and look natural, not artificial." },
+    ],
+  },
+  {
+    slug: "laser-dentistry",
+    name: "Laser Dentistry",
+    short: "Atraumatic laser treatment with faster, gentler healing.",
+    image: img("laser-dentistry"),
+    doctors: ["Dr. Urvashi Singh"],
+    category: "Specialist",
+    seoTitle: "Laser Dentistry in Whitefield, Bengaluru",
+    metaDescription:
+      "Laser dentistry in Whitefield, Bengaluru by a Dental Laser Specialist. Minimally invasive gum treatment, laser whitening and soft-tissue procedures with faster healing.",
+    intro:
+      "Dental lasers treat gums and soft tissue precisely, with less bleeding, fewer stitches and quicker healing. Laser procedures at SmileNest are performed by Dr. Urvashi Singh, Periodontist and Dental Laser Specialist.",
+    benefits: [
+      "Minimal bleeding and swelling",
+      "Often no stitches needed",
+      "Faster, more comfortable healing",
+      "Laser gum treatment and contouring",
+      "Laser teeth whitening",
+    ],
+    steps: [
+      { title: "Assessment", text: "We check whether a laser is the best option for you." },
+      { title: "Preparation", text: "The area is numbed if needed and protective eyewear is provided." },
+      { title: "Laser treatment", text: "The laser precisely treats the target tissue." },
+      { title: "Recovery", text: "Simple aftercare; most people return to routine the same day." },
+    ],
+    duration: "Usually a single short visit",
+    faqs: [
+      { q: "Is laser dentistry safe?", a: "Yes. Dental lasers are safe when used by a trained specialist and are approved for many gum and soft-tissue treatments." },
+      { q: "Does laser treatment hurt?", a: "Most laser procedures cause very little discomfort, and many need little or no anaesthesia." },
+    ],
+  },
+  {
+    slug: "oral-surgery",
+    name: "Oral Surgery",
+    short: "Gentle extractions, including wisdom teeth.",
+    image: img("oral-surgery"),
+    category: "Specialist",
+    seoTitle: "Tooth Extraction & Wisdom Tooth Removal in Whitefield",
+    metaDescription:
+      "Gentle tooth extraction and wisdom tooth removal in Whitefield, Bengaluru. Minor oral surgery with proper numbing and clear aftercare at SmileNest.",
+    intro:
+      "Sometimes a tooth can't be saved, or a wisdom tooth is causing pain. We carry out extractions and minor oral surgery gently, with proper numbing and clear aftercare.",
+    benefits: [
+      "Wisdom tooth removal",
+      "Simple and surgical extractions",
+      "Gentle, atraumatic techniques",
+      "Clear aftercare instructions",
+      "Replacement options discussed in advance",
+    ],
+    steps: [
+      { title: "Assessment", text: "An examination and X-ray to plan the procedure." },
+      { title: "Numbing", text: "The area is fully numbed so you stay comfortable." },
+      { title: "Procedure", text: "The tooth is removed gently, with stitches if needed." },
+      { title: "Healing", text: "Aftercare advice and a review visit if required." },
+    ],
+    duration: "Usually 30–60 minutes",
+    faqs: [
+      { q: "Does wisdom tooth removal hurt?", a: "The procedure itself is painless under anaesthesia. Mild soreness for a few days is normal and easily managed." },
+      { q: "When can I eat after an extraction?", a: "Soft, cool foods after the numbness wears off. Avoid hot drinks and spitting for the first 24 hours." },
+    ],
+  },
+  {
+    slug: "dentures",
+    name: "Dentures",
+    short: "Comfortable, natural-looking partial and complete dentures.",
+    image: img("dentures"),
+    doctors: ["Dr. Moumita Chakraborty"],
+    category: "Restorative",
+    seoTitle: "Complete & Partial Dentures in Whitefield",
+    metaDescription:
+      "Comfortable, well-fitting complete and partial dentures in Whitefield, Bengaluru. Implant-supported options by a specialist prosthodontist at SmileNest.",
+    intro:
+      "Well-made dentures restore your smile, your ability to chew and your confidence. Our specialist prosthodontist designs dentures that fit comfortably and look natural.",
+    benefits: [
+      "Complete and partial dentures",
+      "Implant-supported dentures for extra stability",
+      "Custom-fitted for comfort",
+      "Natural-looking teeth and gums",
+      "Adjustments and relines when needed",
+    ],
+    steps: [
+      { title: "Consultation", text: "We check your gums and discuss denture options." },
+      { title: "Impressions", text: "Precise moulds and bite records are taken." },
+      { title: "Trial", text: "You try the teeth arrangement before the final denture is made." },
+      { title: "Fitting", text: "Your denture is fitted and fine-tuned for comfort." },
+    ],
+    duration: "Usually 3–5 visits",
+    faqs: [
+      { q: "Will my dentures look natural?", a: "Yes. We choose the tooth shape, size and shade to suit your face." },
+      { q: "What if my dentures feel loose?", a: "Loose dentures can be relined or stabilised with implants. Come in and we'll adjust them." },
+    ],
+  },
+  {
+    slug: "crowns-and-bridges",
+    name: "Crown & Bridges",
+    short: "Restore broken teeth and replace missing ones.",
+    image: img("crowns-and-bridges"),
+    doctors: ["Dr. Moumita Chakraborty"],
+    category: "Restorative",
+    seoTitle: "Dental Crowns & Bridges in Whitefield",
+    metaDescription:
+      "Natural-looking dental crowns (caps) and bridges in Whitefield, Bengaluru. Ceramic and zirconia options made by a specialist prosthodontist at SmileNest.",
+    intro:
+      "A crown (cap) covers and protects a weak or broken tooth; a bridge fills the gap left by a missing tooth. Crowns and bridges at SmileNest are designed by our specialist prosthodontist for a natural look and comfortable bite.",
+    benefits: [
+      "Ceramic, metal-ceramic and zirconia options",
+      "Shade-matched to your natural teeth",
+      "Protects root-canal-treated teeth",
+      "Restores chewing and speech",
+      "Strong and long-lasting",
+    ],
+    steps: [
+      { title: "Preparation", text: "The tooth is shaped to make room for the crown." },
+      { title: "Impression", text: "Precise impressions are taken for a perfect fit." },
+      { title: "Temporary", text: "A temporary crown protects the tooth in between." },
+      { title: "Fitting", text: "Your final crown or bridge is fitted and adjusted." },
+    ],
+    duration: "Usually 2 visits about a week apart",
+    faqs: [
+      { q: "How long does a dental crown last?", a: "With good care, crowns commonly last 10–15 years or more." },
+      { q: "Crown or implant — which is better for a missing tooth?", a: "A bridge uses neighbouring teeth for support; an implant stands alone. We'll explain both so you can decide." },
+    ],
+  },
+  {
+    slug: "root-canal-treatment",
+    name: "Root Canal Treatment",
+    short: "Painless, modern RCT that saves your natural tooth.",
+    image: img("root-canal-treatment"),
+    featured: true,
+    category: "Restorative",
+    seoTitle: "Painless Root Canal Treatment in Whitefield",
+    metaDescription:
+      "Gentle, virtually painless root canal treatment (RCT) in Whitefield, Bengaluru. Save your natural tooth and get fast relief from tooth pain at SmileNest.",
+    intro:
+      "Root canal treatment removes infection from inside a tooth, relieves pain and lets you keep your natural tooth. With modern techniques and proper numbing, it feels much like getting a filling.",
+    benefits: [
+      "Fast relief from toothache and swelling",
+      "Saves your natural tooth instead of removing it",
+      "Modern, comfortable techniques",
+      "Single or multiple-sitting options",
+      "Protective crown to make the tooth last",
+    ],
+    steps: [
+      { title: "Diagnosis", text: "An examination and X-ray confirm the infection." },
+      { title: "Cleaning", text: "The infected pulp is removed and the canals are cleaned and shaped." },
+      { title: "Sealing", text: "The canals are filled and sealed to stop infection returning." },
+      { title: "Crown", text: "A crown protects the treated tooth for the long term." },
+    ],
+    duration: "1–3 visits, depending on the tooth",
+    faqs: [
+      { q: "Is root canal treatment painful?", a: "No more than a filling. The tooth is fully numbed, and the treatment removes the infection that was causing the pain." },
+      { q: "Do I need a crown after a root canal?", a: "For back teeth, almost always. A crown stops the treated tooth from cracking under chewing pressure." },
     ],
   },
   {
     slug: "teeth-whitening",
     name: "Teeth Whitening",
-    short: "Several shades brighter, safely, in a single visit.",
-    icon: "sun",
-    image: IMG.smile3,
+    short: "Safe, professional brightening — including laser whitening.",
+    image: img("teeth-whitening"),
+    doctors: ["Dr. Urvashi Singh"],
+    featured: true,
+    category: "Cosmetic",
+    seoTitle: "Laser Teeth Whitening in Whitefield, Bengaluru",
+    metaDescription:
+      "Professional and laser teeth whitening in Whitefield, Bengaluru. Safe, enamel-friendly whitening for a brighter smile in a single visit at SmileNest.",
     intro:
-      "Professional whitening lifts years of tea, coffee and everyday staining — with the sensitivity care that store-bought kits skip.",
+      "Professional whitening lifts years of stains from tea, coffee and food — safely and under a dentist's care. Laser whitening is performed by Dr. Urvashi Singh, Dental Laser Specialist.",
     benefits: [
-      "In-clinic results in about 60 minutes",
-      "Take-home trays for gradual touch-ups",
-      "Desensitising protocol for comfort",
-      "Enamel-safe professional gels",
+      "Visible results in a single session",
+      "Laser teeth whitening available",
+      "Gums protected throughout",
+      "Safe for tooth enamel",
+      "Aftercare advice to keep teeth bright",
     ],
     steps: [
-      { title: "Shade check", text: "We record your starting shade and check for any decay first." },
-      { title: "Protect gums", text: "A barrier shields your gums before the gel is applied." },
-      { title: "Whiten", text: "The gel is activated in short cycles until we reach your target." },
-      { title: "Aftercare", text: "You get a care kit and a guide on what to avoid for 48 hours." },
+      { title: "Check-up", text: "We make sure teeth and gums are healthy before whitening." },
+      { title: "Protect", text: "Your gums and lips are shielded before the gel is applied." },
+      { title: "Whiten", text: "The whitening gel is activated to brighten your teeth." },
+      { title: "Aftercare", text: "Simple guidance to keep your smile bright for longer." },
     ],
-    duration: "1 visit (about 60 minutes)",
-    priceFrom: "₹12,000",
+    duration: "Usually 1 session of about an hour",
     faqs: [
-      { q: "How long does whitening last?", a: "Typically 1–3 years, depending on diet and habits. Touch-up trays extend it." },
-      { q: "Will it work on crowns or veneers?", a: "No — whitening only changes natural enamel. We plan around existing restorations." },
+      { q: "Is teeth whitening safe?", a: "Yes. Professional whitening done by a dentist is safe for enamel. Some people feel mild, temporary sensitivity." },
+      { q: "Will whitening work on crowns or fillings?", a: "No — whitening only changes natural teeth. We plan around any existing crowns and fillings." },
     ],
   },
   {
-    slug: "root-canal",
-    name: "Root Canal Treatment",
-    short: "Pain relief that saves your natural tooth.",
-    icon: "shield",
-    image: IMG.tools,
+    slug: "periodontics",
+    name: "Periodontics",
+    short: "Treatment for bleeding gums, gum disease and bone loss.",
+    image: img("periodontics"),
+    doctors: ["Dr. Urvashi Singh"],
+    category: "Specialist",
+    seoTitle: "Gum Disease Treatment in Whitefield — Periodontist",
+    metaDescription:
+      "Specialist periodontist in Whitefield, Bengaluru treating bleeding gums, gum disease, gum recession and bone loss with deep cleaning, laser and gum surgery.",
     intro:
-      "Modern root canal treatment is nothing like its reputation. With rotary instruments and good anaesthesia, it feels much like a regular filling.",
+      "Bleeding, swollen or receding gums are early signs of gum disease — the most common cause of tooth loss in adults. Our specialist periodontist treats gum problems at every stage.",
     benefits: [
-      "Single-visit treatment in most cases",
-      "Rotary endodontics for precision and speed",
-      "Digital X-rays with lower radiation",
-      "Same-day emergency appointments",
+      "Specialist periodontist (MDS)",
+      "Deep cleaning (scaling and root planing)",
+      "Laser-assisted gum treatment",
+      "Gum surgeries and bone grafting",
+      "Long-term gum maintenance plans",
     ],
     steps: [
-      { title: "Diagnosis", text: "A digital X-ray confirms the infection and canal shape." },
-      { title: "Cleaning", text: "Infected pulp is removed and the canals are disinfected." },
-      { title: "Sealing", text: "Canals are filled and sealed to stop bacteria returning." },
-      { title: "Crown", text: "A crown protects the tooth so it lasts for years." },
+      { title: "Gum assessment", text: "We measure gum pockets and check bone levels." },
+      { title: "Deep cleaning", text: "Bacteria and tartar are removed from below the gum line." },
+      { title: "Advanced care", text: "Laser treatment or surgery if the disease is advanced." },
+      { title: "Maintenance", text: "Regular reviews to keep gums healthy." },
     ],
-    duration: "1–2 visits",
-    priceFrom: "₹5,500",
+    duration: "1–4 visits depending on severity",
     faqs: [
-      { q: "Is a root canal painful?", a: "No more than a filling. The procedure relieves the pain the infection was causing." },
-      { q: "Do I always need a crown afterwards?", a: "For back teeth, almost always — a crown prevents the treated tooth from cracking." },
+      { q: "Why do my gums bleed when I brush?", a: "Bleeding gums are usually a sign of gum inflammation (gingivitis). It is treatable — and reversible if caught early." },
+      { q: "Can gum disease be cured?", a: "Early gum disease can be reversed. Advanced gum disease can be controlled with specialist treatment and regular maintenance." },
     ],
   },
   {
     slug: "pediatric-dentistry",
-    name: "Kids' Dentistry",
-    short: "Gentle, fun first visits that build lifelong habits.",
-    icon: "baby",
-    image: IMG.heroSmall,
+    name: "Pediatric Dentistry",
+    short: "Gentle, fun dental care designed for children.",
+    image: img("pediatric-dentistry"),
+    featured: true,
+    category: "Preventive",
+    seoTitle: "Kids Dentist in Whitefield — Pediatric Dentistry",
+    metaDescription:
+      "Child-friendly pediatric dentistry in Whitefield, Bengaluru. Gentle check-ups, cavity prevention and fun first visits that help kids love the dentist.",
     intro:
-      "We make the dental chair a place kids look forward to — with patience, simple explanations and preventive care that keeps treatment to a minimum.",
+      "We've designed SmileNest to be a place where children feel excited, not scared. Our gentle approach, friendly team and kid-friendly environment turn dental visits into positive experiences.",
     benefits: [
-      "Child-friendly, unhurried appointments",
+      "Warm, child-friendly environment",
+      "Gentle check-ups explained in kids' language",
       "Fluoride and sealants to prevent cavities",
-      "Habit counselling (thumb-sucking, brushing)",
-      "Early orthodontic screening",
+      "Painless fillings and baby-tooth care",
+      "Rewards and encouragement for brave smiles",
     ],
     steps: [
-      { title: "Meet & greet", text: "A relaxed first visit where your child explores the room." },
-      { title: "Gentle check-up", text: "A quick look, a clean and a count of all the teeth." },
-      { title: "Prevention", text: "Sealants and fluoride protect against cavities." },
-      { title: "Home plan", text: "Simple brushing and diet tips for parents." },
+      { title: "Warm welcome", text: "A relaxed first visit so your child gets comfortable." },
+      { title: "Gentle check-up", text: "A playful, gentle examination of teeth and gums." },
+      { title: "Prevention", text: "Fluoride, sealants and cavity checks as needed." },
+      { title: "Healthy habits", text: "Simple brushing and diet tips for parents and children." },
     ],
-    duration: "30–45 minute visits",
-    priceFrom: "₹800 per visit",
+    duration: "Short, unhurried visits",
     faqs: [
-      { q: "When should my child first see a dentist?", a: "By their first birthday, or within six months of the first tooth appearing." },
-      { q: "What if my child is anxious?", a: "We go at their pace. Short visits and lots of explanation usually do the trick." },
+      { q: "When should my child first see a dentist?", a: "By their first birthday or within six months of the first tooth appearing." },
+      { q: "What if my child is anxious?", a: "We go at their pace, with patience, simple explanations and lots of encouragement. Many children ask when they can come back." },
+    ],
+  },
+  {
+    slug: "orthodontics",
+    name: "Orthodontics",
+    short: "Straighter teeth and a better bite for teens and adults.",
+    image: img("orthodontics"),
+    featured: true,
+    category: "Specialist",
+    seoTitle: "Braces & Orthodontic Treatment in Whitefield",
+    metaDescription:
+      "Metal and ceramic braces in Whitefield, Bengaluru. Orthodontic treatment for teens and adults to straighten teeth and correct your bite at SmileNest Dental Clinic.",
+    intro:
+      "Orthodontic treatment gently moves teeth into the right position to give you a straighter smile and a healthier bite. We offer braces for both teenagers and adults.",
+    benefits: [
+      "Traditional metal braces",
+      "Tooth-coloured ceramic braces",
+      "Clear treatment plan and timeline",
+      "Regular, comfortable adjustments",
+      "Retainers to keep results lasting",
+    ],
+    steps: [
+      { title: "Consultation", text: "We assess your bite and alignment and listen to your goals." },
+      { title: "Treatment plan", text: "We explain the options, the cost and the expected timeline." },
+      { title: "Braces & adjustments", text: "Braces are fitted and adjusted at regular visits." },
+      { title: "Retention", text: "Retainers hold your teeth in their new position." },
+    ],
+    duration: "Typically 12–24 months",
+    faqs: [
+      { q: "Am I too old for braces?", a: "No. Adults can have braces at any age as long as the teeth and gums are healthy." },
+      { q: "What is the difference between metal and ceramic braces?", a: "They work the same way. Ceramic braces are tooth-coloured, so they are less noticeable." },
+    ],
+  },
+  {
+    slug: "full-mouth-rehabilitation",
+    name: "Full Mouth Rehabilitation",
+    short: "Complete restoration of a worn, broken or missing smile.",
+    image: img("full-mouth-rehabilitation"),
+    doctors: ["Dr. Moumita Chakraborty"],
+    category: "Specialist",
+    seoTitle: "Full Mouth Rehabilitation in Whitefield, Bengaluru",
+    metaDescription:
+      "Full mouth rehabilitation in Whitefield, Bengaluru — implants, crowns and bite correction planned by a specialist prosthodontist to restore function and aesthetics.",
+    intro:
+      "Full mouth rehabilitation rebuilds teeth that are badly worn, broken or missing, and corrects the bite. It brings together implants, crowns, bridges and gum care in one carefully planned treatment.",
+    benefits: [
+      "Planned by a specialist prosthodontist",
+      "Restores chewing, speech and appearance",
+      "Corrects bite problems and worn teeth",
+      "Combines implants, crowns and gum care",
+      "Phased plan to suit your time and budget",
+    ],
+    steps: [
+      { title: "Comprehensive exam", text: "Records, X-rays and bite analysis." },
+      { title: "Treatment plan", text: "A phased plan explained clearly, with costs." },
+      { title: "Restoration", text: "Treatment carried out in planned stages." },
+      { title: "Maintenance", text: "Regular reviews to protect your new smile." },
+    ],
+    duration: "Several weeks to a few months",
+    faqs: [
+      { q: "Who needs full mouth rehabilitation?", a: "People with many worn, broken or missing teeth, bite problems or jaw discomfort may benefit. A consultation will tell you if it's right for you." },
+      { q: "Can treatment be done in phases?", a: "Yes. We often split treatment into stages to suit your schedule and budget." },
     ],
   },
 ];
 
+export const FEATURED_SERVICES = SERVICES.filter((s) => s.featured);
+export const getService = (slug: string) => SERVICES.find((s) => s.slug === slug);
+
 /* ---------- Why us ---------- */
 export const WHY_US = [
-  { title: "Honest treatment plans", text: "We explain every option, including doing nothing. No upselling, ever." },
-  { title: "Digital from the first visit", text: "3D scans, digital X-rays and smile previews — fewer surprises, better results." },
-  { title: "Sterilisation you can see", text: "Hospital-grade, class-B autoclave sterilisation for every instrument, every patient." },
-  { title: "Calm, unhurried visits", text: "Longer appointments mean we never rush you — or your treatment." },
+  { title: "Not a hospital", text: "No sterile, intimidating environment. SmileNest feels warm and welcoming — like visiting a trusted friend." },
+  { title: "Gentle, anxiety-free care", text: "Gentle techniques, patient explanations and a calm atmosphere make every visit stress-free." },
+  { title: "Specialist doctors", text: "MDS specialists in prosthodontics, implants, periodontics and laser dentistry — under one roof." },
+  { title: "Prevention first", text: "We help you avoid problems before they start, and only recommend treatment you actually need." },
+];
+
+/* ---------- Kids section (home page) ---------- */
+export const KIDS_POINTS = [
+  "Child-friendly, colourful clinic",
+  "Gentle, patient dentists",
+  "Fun explanations kids can understand",
+  "Painless treatments with modern technology",
+  "Rewards and encouragement for brave smiles",
 ];
 
 /* ---------- Process ---------- */
 export const PROCESS = [
-  { title: "Book a visit", text: "Call, WhatsApp or book online — we'll confirm within the hour." },
-  { title: "Scan & conversation", text: "A full check-up, digital scan and a frank chat about your goals." },
-  { title: "Your clear plan", text: "Options, timelines and costs in writing. You decide, no pressure." },
-  { title: "Treatment & aftercare", text: "Comfortable care, then follow-ups to make sure it lasts." },
+  { title: "Warm welcome", text: "Our friendly team greets you in a comfortable, home-like setting — no hospital vibes here." },
+  { title: "Consultation & gentle exam", text: "We listen to your concerns, then do a thorough yet gentle check-up." },
+  { title: "Clear treatment plan", text: "We explain all your options in simple terms. No pressure — you decide." },
+  { title: "Care & follow-up", text: "Gentle, efficient treatment, then follow-up support for long-term oral health." },
 ];
 
-/* ---------- Team (PLACEHOLDER) ---------- */
-export const TEAM = [
-  { name: "Dr. Ananya Rao", role: "Founder & Cosmetic Dentist", qual: "BDS, MDS (Prosthodontics)", image: IMG.doctor1, bio: "Leads smile design and veneer cases, with a focus on natural-looking results." },
-  { name: "Dr. Karthik Menon", role: "Implantologist", qual: "BDS, MDS (Oral Surgery)", image: IMG.doctor2, bio: "Plans every implant digitally for precise, minimally invasive surgery." },
-  { name: "Dr. Meera Iyer", role: "Orthodontist", qual: "BDS, MDS (Orthodontics)", image: IMG.doctor3, bio: "Specialises in clear aligners and early orthodontic care for kids." },
-  { name: "Dr. Rohan Shetty", role: "Endodontist", qual: "BDS, MDS (Endodontics)", image: IMG.doctor4, bio: "Makes root canal treatment calm, quick and — honestly — uneventful." },
+/* ---------- Team ---------- */
+export type Doctor = {
+  name: string;
+  role: string;
+  qual: string;
+  image: string;
+  bio: string;
+  specialities: string[];
+  quote: string;
+};
+
+export const TEAM: Doctor[] = [
+  {
+    name: "Dr. Moumita Chakraborty",
+    role: "Maxillofacial Prosthodontist & Oral Implantologist",
+    qual: "BDS, MDS",
+    image: "/images/team/dr-moumita-chakraborty.jpg",
+    bio: "Committed to delivering advanced and personalised dental care, focusing on creating healthy, natural and confident smiles using modern techniques.",
+    specialities: ["Dental Implants", "Smile Restoration", "Crown & Bridges", "Dentures", "Full Mouth Rehabilitation"],
+    quote: "I believe every patient deserves to feel heard, respected and cared for. Dental health is not just about teeth — it is about building confidence and improving quality of life.",
+  },
+  {
+    name: "Dr. Urvashi Singh",
+    role: "Periodontist & Dental Laser Specialist",
+    qual: "BDS, MDS",
+    image: "/images/team/dr-urvashi-singh.jpg",
+    bio: "Specialising in smile makeovers and atraumatic laser surgeries with a holistic approach, so every treatment focuses on both function and beauty.",
+    specialities: ["Gum Surgeries & Bone Grafting", "Laser Dentistry", "Laser Teeth Whitening", "Dental Implants", "Smile Makeovers"],
+    quote: "A beautiful smile is more than aesthetics — it is about confidence, health and happiness. I am honoured to help my patients rediscover their smile.",
+  },
 ];
 
 /* ---------- Testimonials ----------
-   These are SAMPLE reviews so you can see the layout. They show a
-   "Sample review" tag on the site. Replace them with real patient
-   reviews (with permission) and set `sample: false` before launch. */
+   Taken from the clinic's previous website. Set `sample: true` on any
+   that isn't a real, published patient review — it then shows a tag. */
 export const TESTIMONIALS = [
-  { name: "Patient name", treatment: "Clear Aligners", text: "Replace this with a real review — for example how the patient felt before treatment and what changed afterwards.", rating: 5, sample: true },
-  { name: "Patient name", treatment: "Dental Implants", text: "Replace this with a real review. Short, specific quotes about comfort, explanation and results work best.", rating: 5, sample: true },
-  { name: "Patient name", treatment: "Teeth Whitening", text: "Replace this with a real review. Ask happy patients if you can quote their Google review here.", rating: 5, sample: true },
-  { name: "Patient name", treatment: "Root Canal", text: "Replace this with a real review. Mention the treatment so visitors can find stories like theirs.", rating: 5, sample: true },
-  { name: "Patient name", treatment: "Kids' Dentistry", text: "Replace this with a real review from a parent about their child's visit.", rating: 5, sample: true },
-  { name: "Patient name", treatment: "Cosmetic Dentistry", text: "Replace this with a real review about a smile makeover or veneers.", rating: 5, sample: true },
+  { name: "Priya M.", treatment: "Pediatric Dentistry", text: "SmileNest is amazing! My kids actually look forward to dental visits now. Dr. Moumita is so patient and gentle with them. The clinic feels warm and welcoming, not scary at all.", rating: 5, sample: false },
+  { name: "Rahul S.", treatment: "Root Canal Treatment", text: "Best dental experience ever. Modern clinic, caring staff, and absolutely painless treatment. Dr. Urvashi explained everything clearly and made me feel so comfortable throughout my root canal.", rating: 5, sample: false },
+  { name: "Anjali K.", treatment: "Teeth Whitening", text: "Finally found a dentist I trust. Dr. Urvashi transformed my smile with teeth whitening and I could not be happier. Professional, skilled, and genuinely caring.", rating: 5, sample: false },
+  { name: "Vikram R.", treatment: "Family Dentistry", text: "SmileNest has been a blessing for our entire family. Both my wife and I along with our two kids get our dental care here. Convenient, professional, and they truly care about us.", rating: 5, sample: false },
+  { name: "Sneha T.", treatment: "Preventive Care", text: "I was terrified of dentists my whole life until I found SmileNest. Dr. Moumita is incredibly patient and understanding. She helped me overcome my fear and now I visit regularly.", rating: 5, sample: false },
+  { name: "Arun K.", treatment: "Dental Crown", text: "Excellent service from start to finish. The clinic is beautiful, the equipment is modern, and the doctors are top-notch. My dental crown looks and feels perfect!", rating: 5, sample: false },
+  { name: "Meera D.", treatment: "Kids' First Visit", text: "My son had his first dental visit here and it was such a positive experience! The team made it fun for him and he even asked when he can go back. Thank you SmileNest!", rating: 5, sample: false },
+  { name: "Karthik P.", treatment: "Braces", text: "Professional, friendly, and skilled. Got my braces done here and the results are incredible. Highly recommend!", rating: 5, sample: false },
+  { name: "Divya L.", treatment: "General Checkup", text: "SmileNest lives up to its name — it truly feels like home. Clean, comfortable, and the staff is wonderful. Best dental clinic in Whitefield!", rating: 5, sample: false },
 ];
 
 /* ---------- FAQ ---------- */
 export const FAQS = [
-  { q: "Do I need an appointment, or can I walk in?", a: "Appointments are recommended so we can give you unhurried time, but we keep slots open every day for emergencies." },
-  { q: "Do you accept dental insurance?", a: "We provide detailed invoices and treatment notes for reimbursement claims. Ask our front desk about your specific plan." },
-  { q: "Do you offer EMI or payment plans?", a: "Yes. No-cost EMI options are available on larger treatments like implants and aligners." },
-  { q: "How often should I get a check-up?", a: "Every six months for most people. We'll suggest a different schedule if your gums or history need it." },
-  { q: "What do you do to keep the clinic safe and hygienic?", a: "Every instrument is sterilised in a class-B autoclave and sealed in pouches that are opened in front of you." },
-  { q: "What should I do in a dental emergency?", a: "Call or WhatsApp us straight away. We reserve same-day slots for pain, swelling and broken teeth." },
-  { q: "Is the first consultation chargeable?", a: "The first consultation includes a full check-up and a written plan. Call us for the current consultation fee." },
-  { q: "Do you treat children?", a: "Yes — our kids' dentistry service is designed to make first visits calm and fun." },
+  { q: "What are your clinic hours?", a: "We're open Monday to Sunday, 10:00 AM to 8:00 PM." },
+  { q: "Is SmileNest good for children?", a: "Absolutely! We've created a welcoming, fun environment that makes kids comfortable and excited about dental care." },
+  { q: "Do you offer payment plans?", a: "Yes, we offer flexible payment options for major treatments. Please discuss them with our team during your consultation." },
+  { q: "Do I need an appointment?", a: "Appointments are recommended so we can see you on time. You can book online, call us, or message us on WhatsApp." },
+  { q: "Where is the clinic?", a: "We're on the 2nd Floor of Swathi Sapphire Commercial Complex, Borewell Road, beside Union Bank, at Nallurhalli Circle near Palm Meadows, Whitefield, Bengaluru 560066." },
+  { q: "Which areas do you serve?", a: "Patients visit us from Whitefield, Nallurhalli, Palm Meadows, Brookefield, ITPL, Kundalahalli, Hoodi and Varthur." },
+  { q: "Can the whole family be treated here?", a: "Yes. We care for all ages — children, teens, adults and seniors — and you can book family appointments together." },
 ];
 
-/* ---------- Pricing (PLACEHOLDER — "starting from" prices) ---------- */
-export const PRICING = [
-  {
-    name: "Essential Care",
-    price: "₹1,500",
-    note: "per visit",
-    features: ["Full check-up & consultation", "Digital X-ray", "Scaling & polishing", "Written treatment plan"],
-    featured: false,
-  },
-  {
-    name: "Smile Refresh",
-    price: "₹12,000",
-    note: "one-time",
-    features: ["In-clinic whitening", "Take-home touch-up trays", "Desensitising treatment", "Follow-up shade check"],
-    featured: true,
-  },
-  {
-    name: "Family Plan",
-    price: "₹6,000",
-    note: "per year, up to 4 members",
-    features: ["2 check-ups per member", "2 cleanings per member", "10% off all treatments", "Priority emergency slots"],
-    featured: false,
-  },
-];
-
-export const WHATSAPP_LINK = (msg = "Hi Smile Nest, I'd like to book an appointment.") =>
-  `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;
+/* Areas used in local-SEO text and structured data */
+export const AREAS_SERVED = ["Whitefield", "Nallurhalli", "Palm Meadows", "Brookefield", "ITPL", "Kundalahalli", "Hoodi", "Varthur"];

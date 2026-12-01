@@ -3,8 +3,8 @@ import { AboutStory, CTABanner, PageHero, StatsBand, TeamGrid, WhyUs, SectionHea
 import { IMG } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description: "Meet Smile Nest — a modern clinic built around honest plans, digital precision and calm, unhurried care.",
+  title: "About SmileNest — Family Dental Clinic in Whitefield",
+  description: "SmileNest is a family dental clinic at Nallurhalli Circle, Whitefield, Bengaluru, founded by specialist dentists Dr. Moumita Chakraborty and Dr. Urvashi Singh — where dental care feels like coming home.",
   alternates: { canonical: "/about" },
 };
 
@@ -12,17 +12,18 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About Smile Nest"
+        eyebrow="About SmileNest"
         crumb="About"
-        title={<>Gentle care, <em className="text-brand-dark">modern</em> dentistry</>}
-        sub="We're a team of specialists who believe a dental visit should leave you informed, comfortable and genuinely looking forward to your next smile."
+        title={<>Where every smile <em className="text-brand-dark">finds a home</em></>}
+        sub="More than a dental clinic — we're a caring community dedicated to making dental health comfortable, accessible and stress-free for every family."
         image={IMG.clinic}
+        imageAlt="Inside SmileNest Dental Clinic, Whitefield"
       />
       <StatsBand />
       <AboutStory />
       <WhyUs />
       <section className="px-5 pt-12 md:px-8">
-        <SectionHeading eyebrow="Our specialists" title={<>The people behind <em className="text-brand-dark">your smile</em></>} />
+        <SectionHeading eyebrow="Our doctors" title={<>The people behind <em className="text-brand-dark">your smile</em></>} />
       </section>
       <TeamGrid />
       <CTABanner />

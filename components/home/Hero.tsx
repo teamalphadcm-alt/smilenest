@@ -9,7 +9,7 @@
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronRight, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EASE, SmartImage } from "@/components/site";
 import { SITE, TEAM } from "@/lib/data";
@@ -17,15 +17,23 @@ import { SITE, TEAM } from "@/lib/data";
 /* Left padding that lines the panel's content up with the navbar. */
 const PAD_L = "pl-5 md:pl-8 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]";
 
-const CARD_W = 224; // team card width in px
-const CARD_GAP = 6;
-
+/* Headline words. On phones they sit on two lines:
+     Gentle Care for / a Brighter Smile
+   On desktop they stack into four:
+     Gentle / Care for / a Brighter / Smile */
 const HEADLINE = [
-  { text: "Gentle", tone: "text-[#f6c08f]", inline: false },
-  { text: "Care for", tone: "text-[#f6c08f]", inline: false },
-  { text: "a", tone: "text-[#f6c08f]", inline: true },
-  { text: "Brighter", tone: "text-white", inline: true },
-  { text: "Smile", tone: "text-white", inline: false },
+  [
+    {
+      text: "Gentle",
+      cls: "inline-block mr-[0.22em] text-[#f6c08f] lg:mr-0 lg:block",
+    },
+    { text: "Care for", cls: "inline-block text-[#f6c08f] lg:block" },
+  ],
+  [
+    { text: "a", cls: "inline-block mr-[0.22em] text-[#f6c08f]" },
+    { text: "Brighter", cls: "inline-block mr-[0.22em] text-white lg:mr-0" },
+    { text: "Smile", cls: "inline-block text-white lg:block" },
+  ],
 ];
 
 export function Hero() {
@@ -40,14 +48,16 @@ export function Hero() {
             "radial-gradient(70% 80% at 52% 58%, #c9762d 0%, #a9581c 38%, #7f3d11 72%, #5a290b 100%)",
         }}
       >
-        <div className="lg:grid lg:min-h-svh lg:grid-cols-[minmax(0,1fr)_clamp(300px,25vw,380px)] lg:grid-rows-[1fr_auto]">
+        <div className="lg:grid lg:min-h-svh lg:grid-cols-[minmax(0,1fr)_clamp(440px,38vw,760px)] lg:grid-rows-[1fr_auto]">
           {/* ---------- Main area ---------- */}
-          <div className={`relative flex flex-col pb-10 pr-5 pt-28 md:pr-8 lg:pb-12 lg:pt-36 ${PAD_L}`}>
+          <div
+            className={`relative flex flex-col pb-6 pr-5 pt-32 md:pr-8 lg:pb-12 lg:pt-36 ${PAD_L}`}
+          >
             <motion.p
               initial={{ opacity: 0, y: reduce ? 0 : 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-              className="relative z-10 max-w-[19rem] text-lg leading-snug text-peach/90 md:text-xl md:leading-snug"
+              className="relative z-10 text-base leading-snug text-peach/90 sm:text-lg lg:max-w-[19rem] md:text-xl md:leading-snug"
             >
               Your Neighborhood Dental Home.
             </motion.p>
@@ -57,47 +67,69 @@ export function Hero() {
               initial={{ opacity: 0, y: reduce ? 0 : 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.1, ease: EASE }}
-              className="pointer-events-none relative my-8 flex h-[360px] justify-center lg:absolute lg:inset-y-0 lg:left-[63%] lg:my-0 lg:h-auto lg:w-0 lg:items-center lg:pt-14"
+              className="pointer-events-none relative order-3 mt-8 flex h-[min(38svh,320px)] justify-center lg:order-none lg:absolute lg:inset-y-0 lg:left-[74%] lg:mt-0 lg:h-auto lg:w-0 lg:items-center lg:pt-14"
             >
               <motion.div
                 animate={reduce ? undefined : { y: [0, -14, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 6,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="h-full shrink-0 lg:h-[min(64vh,580px)]"
               >
                 <Implant />
               </motion.div>
             </motion.div>
 
-            <h1 className="relative z-10 text-[52px] font-light leading-[0.98] tracking-tight sm:text-7xl lg:mt-auto lg:text-[clamp(48px,5.2vw,84px)]">
-              {HEADLINE.map((line, i) => (
-                <motion.span
-                  key={line.text}
-                  className={`${line.inline ? "mr-[0.22em] inline-block last:mr-0" : "block"} ${line.tone}`}
-                  initial={{ opacity: 0, y: reduce ? 0 : 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.3 + i * 0.09, ease: EASE }}
-                >
-                  {line.text}
-                </motion.span>
+            <h1 className="relative z-10 order-2 mt-5 whitespace-nowrap text-[clamp(30px,11vw,72px)] font-light leading-[1.05] tracking-tight lg:order-none lg:mt-auto lg:whitespace-normal lg:leading-[0.98] lg:text-[clamp(48px,5.2vw,84px)]">
+              {HEADLINE.map((line, li) => (
+                <span key={li} className="block">
+                  {line.map((word, wi) => (
+                    <motion.span
+                      key={word.text}
+                      className={word.cls}
+                      initial={{ opacity: 0, y: reduce ? 0 : 40 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.9,
+                        delay: 0.3 + (li * 2 + wi) * 0.09,
+                        ease: EASE,
+                      }}
+                    >
+                      {word.text}
+                    </motion.span>
+                  ))}
+                </span>
               ))}
             </h1>
+
+            {/* Phones only: booking button under the implant, kept clear of the chat button */}
+            <Link
+              href="/contact"
+              className="group relative z-10 order-4 mr-20 mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden"
+            >
+              Book an appointment
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
           </div>
 
           {/* ---------- Team column ---------- */}
-          <aside className="relative flex flex-col border-t border-white/15 pb-10 pl-5 pt-10 md:pl-8 lg:pl-6 lg:border-l lg:border-t-0 lg:pb-12 lg:pt-36">
-            <p className="max-w-[16rem] pr-6 text-lg leading-snug text-peach/90 md:text-xl md:leading-snug">
+          <aside className="relative flex flex-col border-t border-white/15 px-5 pb-10 pt-10 md:px-8 lg:px-6 lg:border-t-0 lg:pb-12 lg:pt-36 lg:before:absolute lg:before:bottom-0 lg:before:left-0 lg:before:top-28 lg:before:w-px lg:before:bg-white/15">
+            <p className="max-w-[20rem] text-lg leading-snug text-peach/90 md:text-xl md:leading-snug">
               Select from our team of highly skilled and experienced dentists
             </p>
             <div className="mt-8 lg:mt-auto">
-              <TeamCarousel />
+              <TeamCards />
             </div>
           </aside>
 
           {/* ---------- Bottom strip ---------- */}
-          <div className={`flex flex-wrap items-center gap-x-14 gap-y-5 border-t border-white/15 py-6 pr-5 text-sm leading-relaxed md:pr-8 ${PAD_L}`}>
-           
+          <div
+            className={`flex flex-wrap items-center justify-between gap-x-14 gap-y-5 border-t border-white/15 py-6 pr-5 text-sm leading-relaxed md:pr-8 ${PAD_L}`}
+          >
             <p>
-              {SITE.address.city}, India
+              {SITE.address.area}, {SITE.address.city}
               <br />
               <span className="tabular-nums text-white/70">
                 <Clock />
@@ -105,7 +137,7 @@ export function Hero() {
             </p>
             <Link
               href="/contact"
-              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:ml-auto"
+              className="group hidden items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink transition-colors duration-300 hover:bg-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:ml-auto lg:inline-flex"
             >
               Book an appointment
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
@@ -131,7 +163,12 @@ function Clock() {
 
   useEffect(() => {
     const tick = () =>
-      setTime(new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false }));
+      setTime(
+        new Date().toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Kolkata",
+          hour12: false,
+        }),
+      );
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
@@ -141,40 +178,36 @@ function Clock() {
 }
 
 /* ---------------------------------------------------------------------
-   Team carousel
+   Team cards — both doctors side by side
    --------------------------------------------------------------------- */
 
-function TeamCarousel() {
-  const [index, setIndex] = useState(0);
-  const next = () => setIndex((i) => (i + 1) % TEAM.length);
-
+function TeamCards() {
   return (
-    <div className="relative overflow-hidden">
-      <button
-        type="button"
-        onClick={next}
-        aria-label="Show next dentist"
-        className="absolute left-0 top-0 z-10 flex items-center gap-2 bg-[#8a4414] py-2 pl-0 pr-3 text-sm text-peach transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-white"
-      >
-        Next <ChevronRight className="h-3.5 w-3.5" />
-      </button>
-
-      <motion.ul
-        className="flex"
-        style={{ gap: CARD_GAP }}
-        animate={{ x: -index * (CARD_W + CARD_GAP) }}
-        transition={{ duration: 0.7, ease: EASE }}
-      >
-        {TEAM.map((m) => (
-          <li key={m.name} className="relative aspect-[9/10] shrink-0 overflow-hidden bg-ink" style={{ width: CARD_W }}>
-            <Link href="/team" className="group block h-full w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white">
-              <SmartImage src={m.image} alt={`${m.name}, ${m.role}`} sizes="224px" className="transition-transform duration-700 group-hover:scale-105" />
-              <span className="absolute bottom-0 left-0 bg-ink px-3 py-2 text-sm text-white">{m.name}</span>
-            </Link>
-          </li>
-        ))}
-      </motion.ul>
-    </div>
+    <ul className="grid grid-cols-2 gap-2">
+      {TEAM.map((m) => (
+        <li key={m.name} className="overflow-hidden bg-ink">
+          <Link
+            href="/team"
+            className="group flex h-full w-full flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+          >
+            <span className="relative block aspect-[4/5] overflow-hidden lg:aspect-auto lg:h-[clamp(180px,calc(100svh-30rem),440px)]">
+              <SmartImage
+                src={m.image}
+                alt={`${m.name}, ${m.role}`}
+                sizes="(min-width:1024px) 19vw, 46vw"
+                className="object-top transition-transform duration-700 group-hover:scale-105"
+              />
+            </span>
+            <span className="block flex-1 px-3 py-2.5 text-white">
+              <span className="block text-sm font-semibold md:text-base">
+                {m.name}
+              </span>
+              <span className="block text-xs text-peach/90">{m.role}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -192,7 +225,12 @@ const CROWN =
 
 function Implant() {
   return (
-    <svg viewBox="0 0 300 660" className="h-full w-auto overflow-visible" role="img" aria-label="Illustration of a dental implant">
+    <svg
+      viewBox="0 0 300 660"
+      className="h-full w-auto overflow-visible"
+      role="img"
+      aria-label="Illustration of a dental implant"
+    >
       <defs>
         <radialGradient id="hero-crown" cx="36%" cy="26%" r="85%">
           <stop offset="0%" stopColor="#fffaf3" />
@@ -226,29 +264,79 @@ function Implant() {
       </defs>
 
       {/* Ground shadow */}
-      <ellipse cx="150" cy="640" rx="120" ry="10" fill="#2a1003" opacity="0.5" filter="url(#hero-blur-lg)" />
+      <ellipse
+        cx="150"
+        cy="640"
+        rx="120"
+        ry="10"
+        fill="#2a1003"
+        opacity="0.5"
+        filter="url(#hero-blur-lg)"
+      />
 
       {/* Screw core + tip */}
-      <path d="M101 262h98l-17 290c-1 22-15 38-32 38s-31-16-32-38Z" fill="url(#hero-core)" />
+      <path
+        d="M101 262h98l-17 290c-1 22-15 38-32 38s-31-16-32-38Z"
+        fill="url(#hero-core)"
+      />
 
       {/* Threads */}
       {THREADS.map((t) => (
-        <rect key={t.y} x={150 - t.w / 2} y={t.y} width={t.w} height="13" rx="6.5" fill="url(#hero-copper)" />
+        <rect
+          key={t.y}
+          x={150 - t.w / 2}
+          y={t.y}
+          width={t.w}
+          height="13"
+          rx="6.5"
+          fill="url(#hero-copper)"
+        />
       ))}
 
       {/* Abutment */}
       <path d="M90 204h120l-8 52H98Z" fill="url(#hero-copper)" />
-      <rect x="86" y="198" width="128" height="14" rx="7" fill="url(#hero-copper)" />
-      <rect x="90" y="250" width="120" height="12" rx="6" fill="url(#hero-copper)" />
+      <rect
+        x="86"
+        y="198"
+        width="128"
+        height="14"
+        rx="7"
+        fill="url(#hero-copper)"
+      />
+      <rect
+        x="90"
+        y="250"
+        width="120"
+        height="12"
+        rx="6"
+        fill="url(#hero-copper)"
+      />
 
       {/* Warm light spilling from under the crown */}
-      <ellipse cx="150" cy="202" rx="72" ry="12" fill="#ffb44d" opacity="0.85" filter="url(#hero-blur-sm)" />
+      <ellipse
+        cx="150"
+        cy="202"
+        rx="72"
+        ry="12"
+        fill="#ffb44d"
+        opacity="0.85"
+        filter="url(#hero-blur-sm)"
+      />
 
       {/* Crown */}
       <path d={CROWN} fill="url(#hero-crown)" />
       <path d={CROWN} fill="url(#hero-crown-glow)" />
       {/* Gloss highlight */}
-      <ellipse cx="104" cy="92" rx="20" ry="38" transform="rotate(18 104 92)" fill="#fff" opacity="0.55" filter="url(#hero-blur-sm)" />
+      <ellipse
+        cx="104"
+        cy="92"
+        rx="20"
+        ry="38"
+        transform="rotate(18 104 92)"
+        fill="#fff"
+        opacity="0.55"
+        filter="url(#hero-blur-sm)"
+      />
     </svg>
   );
 }

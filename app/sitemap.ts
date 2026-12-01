@@ -1,12 +1,30 @@
 import type { MetadataRoute } from "next";
-import { SITE, TREATMENTS } from "@/lib/data";
+import { SERVICES, SITE } from "@/lib/data";
+import { POSTS } from "@/lib/blog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/about", "/services", "/results", "/team", "/testimonials", "/pricing", "/faq", "/contact", ...TREATMENTS.map((t) => `/${t.slug}`)];
-  return pages.map((p) => ({
-    url: `${SITE.url}${p}`,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: p === "" ? 1 : p.startsWith("/services") || TREATMENTS.some((t) => `/${t.slug}` === p) ? 0.9 : 0.7,
+  const now = new Date();
+  const pages: MetadataRoute.Sitemap = [
+    { url: SITE.url, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    ...["/services", "/contact"].map((p) => ({ url: `${SITE.url}${p}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.9 })),
+    ...["/about", "/team", "/results", "/testimonials", "/faq", "/blog"].map((p) => ({
+      url: `${SITE.url}${p}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+  ];
+  const services = SERVICES.map((s) => ({
+    url: `${SITE.url}/services/${s.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
   }));
+  const posts = POSTS.map((p) => ({
+    url: `${SITE.url}/blog/${p.slug}`,
+    lastModified: new Date(p.date),
+    changeFrequency: "yearly" as const,
+    priority: 0.6,
+  }));
+  return [...pages, ...services, ...posts];
 }

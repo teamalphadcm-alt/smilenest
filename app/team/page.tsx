@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { CTABanner, PageHero, TeamGrid, WhyUs } from "@/components/site";
 
 export const metadata: Metadata = {
-  title: "Our Dentists",
-  description: "Meet the specialist dentists at Smile Nest — cosmetic, implant, orthodontic and endodontic experts under one roof.",
+  title: "Our Dentists — Specialist MDS Doctors in Whitefield",
+  description: "Meet the dentists at SmileNest, Whitefield — Dr. Moumita Chakraborty (BDS, MDS), Maxillofacial Prosthodontist & Oral Implantologist, and Dr. Urvashi Singh (BDS, MDS), Periodontist & Dental Laser Specialist.",
   alternates: { canonical: "/team" },
 };
 
@@ -13,8 +13,8 @@ export default function TeamPage() {
       <PageHero
         eyebrow="Our team"
         crumb="Team"
-        title={<>Specialists who <em className="text-brand-dark">listen first</em></>}
-        sub="Every dentist at Smile Nest holds a postgraduate specialisation, so you're always treated by someone who focuses on exactly what you need."
+        title={<>The caring experts <em className="text-brand-dark">behind SmileNest</em></>}
+        sub="Our founding dentists bring years of expertise, modern techniques and genuine compassion to every patient."
       />
       <TeamGrid />
       <WhyUs />

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { ContactSection, PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
-  title: "Contact & Book an Appointment",
-  description: "Book a dental appointment at Smile Nest — call, WhatsApp or send your details online.",
+  title: "Book a Dental Appointment in Whitefield",
+  description: "Book a dental appointment at SmileNest, Nallurhalli Circle, Whitefield, Bengaluru. Call +91 90364 27576, WhatsApp us or send your details online. Open 7 days, 10 AM – 8 PM.",
   alternates: { canonical: "/contact" },
 };
 
@@ -14,7 +14,7 @@ export default function ContactPage() {
         eyebrow="Contact"
         crumb="Contact"
         title={<>Let&apos;s plan your <em className="text-brand-dark">visit</em></>}
-        sub="Book an appointment, ask a question or tell us about a dental emergency — we reply fast."
+        sub="We are here to help. Book an appointment, or ask us a question — we're open every day, 10 AM to 8 PM."
       />
       <ContactSection />
     </>

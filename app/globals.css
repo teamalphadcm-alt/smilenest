@@ -1,19 +1,48 @@
 @import "tailwindcss";
 
-/* SmileNest theme — every colour is drawn from the logo's orange and brown. */
+/* =====================================================================
+   SMILENEST THEME — dark peach & orange
+   Change a colour here and it updates across the whole site.
+   ===================================================================== */
 @theme inline {
-  --color-cream: #fdf8f3; /* page background (the logo's own backdrop) */
-  --color-sand: #f6eadc; /* soft panels */
-  --color-ink: #2e1a0f; /* espresso — headings, body text, dark sections */
-  --color-cocoa: #7a482c; /* the logo wordmark brown */
-  --color-muted: #6e5a4c; /* secondary text */
-  --color-peach: #f8d9b6; /* light orange tint */
-  --color-brand: #cf8c4a; /* the logo orange */
-  --color-brand-dark: #a4541a; /* burnt orange — links, accents, hovers */
-  --color-gold: #eaa53c; /* stars and highlights */
+  --color-cream: #fdeee1; /* page background — soft peach */
+  --color-sand: #f8d6b8; /* alternate section background — dark peach */
+  --color-peach: #f3b383; /* deep peach — chips, icon tiles, highlights */
+  --color-brand: #e8762b; /* primary orange */
+  --color-brand-dark: #b54d16; /* burnt orange — buttons, links, accents */
+  --color-ember: #7c2d0b; /* deepest orange-brown — dark sections */
+  --color-ink: #3a1b0c; /* headings and body text */
+  --color-cocoa: #7a3a17; /* logo wordmark brown */
+  --color-muted: #6c4733; /* secondary text */
+  --color-gold: #f4a62a; /* stars */
 
   --font-serif: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-blob: blob 14s ease-in-out infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -40px) scale(1.08);
+  }
+  66% {
+    transform: translate(-25px, 20px) scale(0.95);
+  }
 }
 
 html {
@@ -25,11 +54,26 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 ::selection {
   background: var(--color-peach);
   color: var(--color-ink);
+}
+
+/* Section backgrounds */
+.bg-peach-wash {
+  background: linear-gradient(180deg, #fbdcc2 0%, #f8d0ae 100%);
+}
+.bg-ember-glow {
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgba(232, 118, 43, 0.45) 0%, transparent 60%),
+    radial-gradient(50% 70% at 10% 100%, rgba(244, 166, 42, 0.25) 0%, transparent 60%),
+    linear-gradient(160deg, #5e2008 0%, #7c2d0b 45%, #9c3d12 100%);
+}
+.bg-orange-sunset {
+  background: linear-gradient(120deg, #b54d16 0%, #e8762b 55%, #f4a05a 100%);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -40,13 +84,43 @@ body {
   scrollbar-width: none;
 }
 
-/* Gradient that shows behind any image while it loads or if it fails */
+/* Shown behind any image while it loads, or if the file is missing */
 .img-fallback {
-  background: linear-gradient(135deg, #fbe6cc 0%, #f6eadc 55%, #f3cfa3 100%);
+  background: linear-gradient(135deg, #f8d6b8 0%, #fdeee1 50%, #f3b383 100%);
+}
+
+/* Blog article typography */
+.prose-post h2 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--color-ink);
+  margin-top: 2.5rem;
+}
+.prose-post p,
+.prose-post li {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-muted);
+}
+.prose-post p {
+  margin-top: 1.1rem;
+}
+.prose-post ul {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.prose-post strong {
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .animate-blob {
+    animation: none;
   }
 }

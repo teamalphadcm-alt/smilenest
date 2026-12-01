@@ -21,30 +21,19 @@ import {
   type Transition,
 } from "framer-motion";
 import {
-  Anchor,
   ArrowRight,
-  ArrowUpRight,
-  Baby,
   CalendarCheck,
   Check,
   ChevronDown,
   Clock,
-  Instagram,
-  Facebook,
-  Youtube,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
   Phone,
   Plus,
-  ShieldCheck,
-  Smile,
-  Sparkles,
   Star,
-  Sun,
   X,
-  Wallet,
 } from "lucide-react";
 import {
   useEffect,
@@ -53,25 +42,47 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { ServiceThumb } from "@/components/ServiceThumb";
 import {
   FAQS,
-  GALLERY,
+  FEATURED_SERVICES,
+  GALLERY_PHOTOS,
   IMG,
+  KIDS_POINTS,
   NAV,
-  PRICING,
   PROCESS,
+  SERVICES,
   SITE,
   STATS,
   TEAM,
   TESTIMONIALS,
-  TREATMENTS,
   WHATSAPP_LINK,
   WHY_US,
-  type GalleryCard,
-  type Treatment,
 } from "@/lib/data";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* Website credit shown in the footer */
+const CREDIT = {
+  name: "Sathya Enterprises Digital",
+  url: "https://www.sathyaenterprisesdigital.com/",
+  logo: "/images/brand/sathya-enterprises-logo.png",
+};
+
+/* ---------------------------------------------------------------------
+   Scroll progress bar (top of every page)
+   --------------------------------------------------------------------- */
+
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <motion.div
+      aria-hidden
+      style={{ scaleX: scrollYProgress }}
+      className="fixed inset-x-0 top-0 z-[70] h-1 origin-left bg-gradient-to-r from-brand-dark via-brand to-gold"
+    />
+  );
+}
 
 /* ---------------------------------------------------------------------
    Primitives
@@ -212,20 +223,6 @@ export function Button({
   );
 }
 
-const ICONS = {
-  sparkles: Sparkles,
-  smile: Smile,
-  anchor: Anchor,
-  sun: Sun,
-  shield: ShieldCheck,
-  baby: Baby,
-};
-
-export function TreatmentIcon({ name, className = "h-5 w-5" }: { name: Treatment["icon"]; className?: string }) {
-  const Icon = ICONS[name];
-  return <Icon className={className} aria-hidden />;
-}
-
 function Logo({ light = false, mono = false }: { light?: boolean; mono?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} home`}>
@@ -275,7 +272,7 @@ export function Navbar() {
   const overlay = pathname === "/" && !scrolled && !open;
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || (href === "/services" && TREATMENTS.some((t) => pathname === `/${t.slug}`));
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header
@@ -323,30 +320,25 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
                         transition={{ duration: 0.22, ease: EASE }}
-                        className="absolute left-1/2 top-full w-[560px] -translate-x-1/2 pt-4"
+                        className="absolute left-1/2 top-full w-[720px] -translate-x-1/2 pt-4"
                       >
-                        <div className="grid grid-cols-2 gap-1 rounded-3xl bg-white p-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.3)]">
-                          {TREATMENTS.map((t) => (
+                        <div className="grid grid-cols-3 gap-1 rounded-3xl bg-white p-3 shadow-[0_30px_60px_-20px_rgba(124,45,11,0.4)]">
+                          {SERVICES.map((t) => (
                             <Link
                               key={t.slug}
-                              href={`/${t.slug}`}
-                              className="flex gap-3 rounded-2xl p-3 transition-colors hover:bg-cream focus-visible:bg-cream"
+                              href={`/services/${t.slug}`}
+                              className="group flex items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-cream focus-visible:bg-cream"
                               onBlur={(e) => {
                                 if (!e.currentTarget.closest("li")?.contains(e.relatedTarget as Node)) setMenu(false);
                               }}
                             >
-                              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-peach/50 text-brand-dark">
-                                <TreatmentIcon name={t.icon} />
-                              </span>
-                              <span>
-                                <span className="block text-sm font-semibold text-ink">{t.name}</span>
-                                <span className="mt-0.5 block text-xs leading-snug text-muted">{t.short}</span>
-                              </span>
+                              <ServiceThumb s={t} px={44} />
+                              <span className="text-sm font-semibold leading-snug text-ink">{t.name}</span>
                             </Link>
                           ))}
                           <Link
                             href="/services"
-                            className="col-span-2 mt-1 flex items-center justify-between rounded-2xl bg-brand-dark px-4 py-3 text-sm font-semibold text-white"
+                            className="col-span-3 mt-1 flex items-center justify-between rounded-2xl bg-brand-dark px-4 py-3 text-sm font-semibold text-white"
                           >
                             View all services <ArrowRight className="h-4 w-4" />
                           </Link>
@@ -361,12 +353,12 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <a
-            href={SITE.phoneHref}
+          <Link
+            href="/contact"
             className={`hidden items-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors duration-300 md:inline-flex ${overlay ? "border-white/60 text-white hover:bg-white hover:text-ink" : "border-transparent bg-brand-dark text-white hover:bg-ink"}`}
           >
             <CalendarCheck className="h-4 w-4" /> Book a visit
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -404,8 +396,9 @@ export function Navbar() {
                   </Link>
                   {item.hasMenu && (
                     <div className="grid grid-cols-2 gap-2 py-3">
-                      {TREATMENTS.map((t) => (
-                        <Link key={t.slug} href={`/${t.slug}`} className="rounded-xl bg-white px-3 py-2.5 text-sm font-medium text-ink/80">
+                      {SERVICES.map((t) => (
+                        <Link key={t.slug} href={`/services/${t.slug}`} className="flex items-center gap-2.5 rounded-xl bg-white p-2 text-sm font-medium leading-snug text-ink/80">
+                          <ServiceThumb s={t} px={34} className="rounded-lg" />
                           {t.name}
                         </Link>
                       ))}
@@ -414,7 +407,7 @@ export function Navbar() {
                 </motion.div>
               ))}
               <div className="mt-6 flex flex-col gap-2 text-lg">
-                <Link href="/team" className="text-ink/70">Our team</Link>
+                <Link href="/results" className="text-ink/70">Results &amp; gallery</Link>
                 <Link href="/testimonials" className="text-ink/70">Testimonials</Link>
               </div>
               <a href={SITE.phoneHref} className="mt-8 flex items-center justify-center gap-2 rounded-full bg-brand-dark py-4 font-semibold text-white">
@@ -435,49 +428,40 @@ export function Navbar() {
 export function Footer() {
   const explore = [
     { label: "About us", href: "/about" },
-    { label: "Our team", href: "/team" },
-    { label: "Results", href: "/results" },
+    { label: "Our doctors", href: "/team" },
+    { label: "All services", href: "/services" },
+    { label: "Results & gallery", href: "/results" },
     { label: "Testimonials", href: "/testimonials" },
-    { label: "Pricing", href: "/pricing" },
+    { label: "Blog", href: "/blog" },
     { label: "FAQ", href: "/faq" },
     { label: "Contact", href: "/contact" },
   ];
   return (
-    <footer className="relative overflow-hidden bg-ink text-white">
-      <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
+    <footer className="bg-ember-glow relative overflow-hidden text-white">
+      <div className="animate-blob pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-5 pb-10 pt-20 md:px-8">
         <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div>
             <Logo light />
-            <p className="mt-6 max-w-sm leading-relaxed text-white/60">
-              {SITE.tagline} Honest plans, digital precision and calm, unhurried care in the heart of {SITE.address.city}.
+            <p className="mt-6 max-w-sm leading-relaxed text-white/70">
+              {SITE.tagline} Gentle, specialist dental care for children, adults and families in {SITE.address.area}, {SITE.address.city}.
             </p>
-            <div className="mt-6 flex gap-3">
-              {[
-                { href: SITE.social.instagram, Icon: Instagram, label: "Instagram" },
-                { href: SITE.social.facebook, Icon: Facebook, label: "Facebook" },
-                { href: SITE.social.youtube, Icon: Youtube, label: "YouTube" },
-              ].map(({ href, Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-white/15 transition-colors hover:border-peach hover:bg-peach hover:text-ink"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <a
+              href={WHATSAPP_LINK()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold transition-colors hover:bg-white hover:text-ink"
+            >
+              <MessageCircle className="h-4 w-4" /> WhatsApp us
+            </a>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-peach">Treatments</h3>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-peach">Popular treatments</h3>
             <ul className="mt-5 space-y-3">
-              {TREATMENTS.map((t) => (
+              {FEATURED_SERVICES.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/${t.slug}`} className="text-white/70 transition-colors hover:text-white">
+                  <Link href={`/services/${t.slug}`} className="text-white/75 transition-colors hover:text-white">
                     {t.name}
                   </Link>
                 </li>
@@ -504,7 +488,7 @@ export function Footer() {
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-peach" />
                 <span>
-                  {SITE.address.line1}, {SITE.address.city} {SITE.address.postal}
+                  {SITE.address.line1}, {SITE.address.area}, {SITE.address.city} {SITE.address.postal}
                 </span>
               </li>
               <li className="flex gap-3">
@@ -513,7 +497,7 @@ export function Footer() {
               </li>
               <li className="flex gap-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-peach" />
-                <a href={`mailto:${SITE.email}`} className="hover:text-white">{SITE.email}</a>
+                <a href={`mailto:${SITE.email}`} className="break-all hover:text-white">{SITE.email}</a>
               </li>
               {SITE.hours.map((h) => (
                 <li key={h.day} className="flex gap-3 text-sm">
@@ -529,13 +513,30 @@ export function Footer() {
 
         <div className="mt-16 overflow-hidden">
           <p className="select-none whitespace-nowrap font-serif text-[18vw] leading-none text-white/[0.04] lg:text-[200px]">
-            Smile Nest
+            SmileNest
           </p>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 md:flex-row md:items-center">
+        {/* Bottom bar — extra bottom padding keeps it clear of the floating Enquire / WhatsApp buttons */}
+        <div className="flex flex-col items-start justify-between gap-5 border-t border-white/15 pb-20 pt-8 text-sm text-white/60 md:flex-row md:items-center md:pb-16">
           <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
-          <p>Designed &amp; built by Sathya Enterprises Digital</p>
+          <a
+            href={CREDIT.url}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Website designed and built by ${CREDIT.name} (opens in a new tab)`}
+            className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full border border-white/20 bg-white/[0.06] py-1.5 pl-1.5 pr-5 backdrop-blur transition-all duration-500 hover:border-white/50 hover:bg-white/[0.12] hover:shadow-[0_10px_40px_-10px_rgba(244,166,42,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {/* light sweep on hover */}
+            <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[300%]" />
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-white/25 transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-105">
+              <Image src={CREDIT.logo} alt="" fill sizes="80px" className="object-cover" />
+            </span>
+            <span className="relative leading-tight">
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">Designed &amp; built by</span>
+              <span className="block font-semibold text-white">{CREDIT.name}</span>
+            </span>
+          </a>
         </div>
       </div>
     </footer>
@@ -574,30 +575,40 @@ export function PageHero({
   title,
   sub,
   crumb,
+  parent,
   image,
+  imageAlt = "",
 }: {
   eyebrow: string;
   title: ReactNode;
   sub: string;
   crumb: string;
+  parent?: { label: string; href: string };
   image?: string;
+  imageAlt?: string;
 }) {
   return (
-    <section className="relative overflow-hidden pb-16 pt-36 md:pb-24 md:pt-44">
-      <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-peach/50 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-40 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
-      <div className={`relative mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 ${image ? "lg:grid-cols-[1.1fr_1fr]" : ""}`}>
+    <section className="bg-peach-wash relative overflow-hidden pb-16 pt-32 md:pb-24 md:pt-44">
+      <div className="animate-blob pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-brand/25 blur-3xl" />
+      <div className="animate-blob pointer-events-none absolute -right-20 top-40 h-72 w-72 rounded-full bg-gold/30 blur-3xl [animation-delay:-6s]" />
+      <div className={`relative mx-auto grid max-w-7xl items-center gap-10 px-5 md:gap-12 md:px-8 ${image ? "lg:grid-cols-[1.1fr_1fr]" : ""}`}>
         <div className={image ? "" : "mx-auto max-w-3xl text-center"}>
           <Reveal>
-            <nav aria-label="Breadcrumb" className={`mb-6 flex items-center gap-2 text-sm text-muted ${image ? "" : "justify-center"}`}>
+            <nav aria-label="Breadcrumb" className={`mb-6 flex flex-wrap items-center gap-2 text-sm text-muted ${image ? "" : "justify-center"}`}>
               <Link href="/" className="hover:text-ink">Home</Link>
               <span aria-hidden>/</span>
+              {parent && (
+                <>
+                  <Link href={parent.href} className="hover:text-ink">{parent.label}</Link>
+                  <span aria-hidden>/</span>
+                </>
+              )}
               <span className="text-ink" aria-current="page">{crumb}</span>
             </nav>
             <Eyebrow>{eyebrow}</Eyebrow>
           </Reveal>
           <Reveal delay={0.08}>
-            <h1 className="mt-6 font-serif text-5xl leading-[1.04] tracking-tight text-ink md:text-7xl">{title}</h1>
+            <h1 className="mt-6 font-serif text-4xl leading-[1.06] tracking-tight text-ink sm:text-5xl md:text-7xl">{title}</h1>
           </Reveal>
           <Reveal delay={0.16}>
             <p className={`mt-6 text-lg leading-relaxed text-muted md:text-xl ${image ? "max-w-xl" : "mx-auto max-w-2xl"}`}>{sub}</p>
@@ -608,9 +619,9 @@ export function PageHero({
             initial={{ opacity: 0, scale: 0.94, rotate: 3 }}
             animate={{ opacity: 1, scale: 1, rotate: 2 }}
             transition={{ duration: 1, ease: EASE }}
-            className="relative aspect-[4/3.4] overflow-hidden rounded-[36px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.4)]"
+            className="relative aspect-[4/3.4] overflow-hidden rounded-[36px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)]"
           >
-            <SmartImage src={image} alt="" sizes="(min-width:1024px) 45vw, 100vw" priority />
+            <SmartImage src={image} alt={imageAlt} sizes="(min-width:1024px) 45vw, 100vw" priority />
           </motion.div>
         )}
       </div>
@@ -664,55 +675,58 @@ export function StatsBand() {
 }
 
 /* ---------------------------------------------------------------------
-   Services grid
+   Kids section (home)
    --------------------------------------------------------------------- */
 
-export function ServicesGrid({ withHeading = true }: { withHeading?: boolean }) {
+export function KidsSection() {
   return (
-    <section className="px-5 py-24 md:px-8 md:py-32">
-      <div className="mx-auto max-w-7xl">
-        {withHeading && (
-          <div className="mb-14 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-            <SectionHeading
-              align="left"
-              eyebrow="Treatments"
-              title={<>Everything your smile needs, <em className="text-brand-dark">under one roof</em></>}
-            />
-            <Reveal>
-              <Button href="/services" variant="outline">All services</Button>
-            </Reveal>
-          </div>
-        )}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {TREATMENTS.map((t, i) => (
-            <Reveal key={t.slug} delay={(i % 3) * 0.08}>
-              <Link
-                href={`/${t.slug}`}
-                className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white p-7 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.25)] transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_40px_70px_-30px_rgba(0,0,0,0.35)] focus-visible:outline-2 focus-visible:outline-brand"
-              >
-                <div className="relative mb-7 aspect-[16/10] overflow-hidden rounded-2xl">
-                  <SmartImage
-                    src={t.image}
-                    alt={t.name}
-                    sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 90vw"
-                    className="transition-transform duration-700 group-hover:scale-110"
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-peach/50 text-brand-dark transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
-                    <TreatmentIcon name={t.icon} />
+    <section className="bg-peach-wash px-5 py-20 md:px-8 md:py-28">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <SectionHeading
+            align="left"
+            eyebrow="For families"
+            title={<>Making dental visits <em className="text-brand-dark">fun for kids</em></>}
+            sub="We've designed SmileNest to be a place where children feel excited, not scared. Our gentle approach, friendly team and kid-friendly space turn check-ups into happy memories."
+          />
+          <ul className="mt-8 space-y-3">
+            {KIDS_POINTS.map((p, i) => (
+              <Reveal key={p} delay={i * 0.07} y={16}>
+                <li className="flex items-center gap-3 text-ink">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-white">
+                    <Check className="h-4 w-4" />
                   </span>
-                  <span className="grid h-10 w-10 place-items-center rounded-full border border-ink/10 transition-all duration-300 group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-white">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-                <h3 className="mt-5 font-serif text-2xl text-ink">{t.name}</h3>
-                <p className="mt-2 leading-relaxed text-muted">{t.short}</p>
-                <p className="mt-auto pt-5 text-sm font-semibold text-brand-dark">From {t.priceFrom}</p>
-              </Link>
-            </Reveal>
-          ))}
+                  {p}
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal delay={0.4}>
+            <div className="mt-10">
+              <Button href="/services/pediatric-dentistry">Kids&apos; dentistry</Button>
+            </div>
+          </Reveal>
         </div>
+        <Reveal className="relative">
+          <motion.div
+            whileHover={{ rotate: 0, scale: 1.02 }}
+            initial={{ rotate: -2 }}
+            transition={{ type: "spring", stiffness: 160, damping: 18 }}
+            className="relative aspect-[4/3.6] overflow-hidden rounded-[40px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)]"
+          >
+            <SmartImage src={IMG.kids} alt="Happy child at SmileNest kids dental clinic in Whitefield" sizes="(min-width:1024px) 45vw, 92vw" />
+          </motion.div>
+          <motion.div
+            animate={{ y: [0, -10, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+            className="absolute -bottom-5 left-5 rounded-3xl bg-white px-5 py-4 shadow-2xl md:-left-6"
+          >
+            <p className="flex gap-0.5 text-gold">
+              {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="h-4 w-4 fill-current" />)}
+            </p>
+            <p className="mt-1 text-sm font-semibold text-ink">&ldquo;My kids look forward to it!&rdquo;</p>
+          </motion.div>
+        </Reveal>
       </div>
     </section>
   );
@@ -728,19 +742,19 @@ export function WhyUs() {
       <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
         <Reveal className="relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[40px]">
-            <SmartImage src={IMG.clinic} alt="Bright, modern treatment room at Smile Nest" sizes="(min-width:1024px) 45vw, 90vw" />
+            <SmartImage src={IMG.clinic} alt="Treatment room at SmileNest Dental Clinic, Whitefield" sizes="(min-width:1024px) 45vw, 90vw" />
           </div>
           <div className="absolute -bottom-6 right-6 rounded-3xl bg-white p-6 shadow-2xl md:-right-6">
-            <p className="font-serif text-5xl text-brand-dark">98%</p>
-            <p className="mt-1 max-w-[160px] text-sm text-muted">of patients would recommend us to family</p>
+            <p className="font-serif text-5xl text-brand-dark">500+</p>
+            <p className="mt-1 max-w-[160px] text-sm text-muted">happy patients, trusted by families</p>
           </div>
         </Reveal>
         <div>
           <SectionHeading
             align="left"
-            eyebrow="Why Smile Nest"
-            title={<>Dentistry that feels <em className="text-brand-dark">different</em></>}
-            sub="We built Smile Nest around the things patients told us they wished other clinics did — explain more, rush less, and never push treatment you don't need."
+            eyebrow="Why SmileNest"
+            title={<>Not just a clinic, <em className="text-brand-dark">a home</em> for your smile</>}
+            sub="At SmileNest, dental care feels warm, not clinical — a place where families feel comfortable, children feel safe, and everyone receives gentle, expert care."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {WHY_US.map((w, i) => (
@@ -767,7 +781,7 @@ export function WhyUs() {
 
 export function ProcessSteps() {
   return (
-    <section className="bg-ink px-5 py-24 text-white md:px-8 md:py-32">
+    <section className="bg-ember-glow relative overflow-hidden px-5 py-20 text-white md:px-8 md:py-32">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
           <Reveal>
@@ -775,7 +789,7 @@ export function ProcessSteps() {
           </Reveal>
           <Reveal delay={0.08}>
             <h2 className="mt-5 font-serif text-4xl leading-tight md:text-5xl">
-              From first scan to <em className="text-peach">final smile</em>
+              From first visit to <em className="text-peach">healthy smile</em>
             </h2>
           </Reveal>
         </div>
@@ -783,7 +797,7 @@ export function ProcessSteps() {
           <div className="absolute left-0 right-0 top-8 hidden h-px bg-white/15 lg:block" />
           {PROCESS.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.12} className="relative">
-              <span className="relative z-10 grid h-16 w-16 place-items-center rounded-full border border-white/20 bg-ink font-serif text-2xl text-peach">
+              <span className="relative z-10 grid h-16 w-16 place-items-center rounded-full border border-white/25 bg-[#8a3410] font-serif text-2xl text-peach transition-transform duration-500 hover:scale-110">
                 0{i + 1}
               </span>
               <h3 className="mt-6 text-xl font-semibold">{p.title}</h3>
@@ -993,7 +1007,7 @@ export function FAQSection({ limit }: { limit?: number }) {
 
 export function CTABanner({
   title = "Ready for a smile worth a second look?",
-  sub = "Book a consultation — a full check-up, a digital scan and an honest plan.",
+  sub = "Book your appointment today and discover why families trust us with their smiles.",
 }: {
   title?: string;
   sub?: string;
@@ -1037,27 +1051,31 @@ export function AboutStory() {
       <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-4">
           <Reveal className="relative mt-12 aspect-[3/4] overflow-hidden rounded-[32px]">
-            <SmartImage src={IMG.chair} alt="Dentist treating a patient" sizes="(min-width:1024px) 22vw, 45vw" />
+            <SmartImage src={IMG.treatmentRoom} alt="Dentist treating a patient at SmileNest" sizes="(min-width:1024px) 22vw, 45vw" />
           </Reveal>
           <Reveal delay={0.1} className="relative aspect-[3/4] overflow-hidden rounded-[32px]">
-            <SmartImage src={IMG.tools} alt="Sterilised dental instruments" sizes="(min-width:1024px) 22vw, 45vw" />
+            <SmartImage src={IMG.instruments} alt="Sterilised dental instruments at SmileNest" sizes="(min-width:1024px) 22vw, 45vw" />
           </Reveal>
         </div>
         <div>
           <SectionHeading
             align="left"
             eyebrow="Our story"
-            title={<>A clinic built around <em className="text-brand-dark">how it feels</em></>}
+            title={<>Where every smile <em className="text-brand-dark">finds a home</em></>}
           />
           <Reveal delay={0.2}>
             <div className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
               <p>
-                Smile Nest started with a simple idea: dental visits shouldn&apos;t be something people dread. Clear
-                explanations, unhurried appointments and modern technology can change how treatment feels.
+                SmileNest was born from a simple belief: dental care shouldn&apos;t feel scary, cold or clinical. It
+                should feel like coming home — warm, welcoming and safe.
               </p>
               <p>
-                Today our team of specialists covers everything from a child&apos;s first check-up to full-mouth
-                implant rehabilitation — all planned digitally, all under one roof, and always with your comfort first.
+                Founded by Dr. Moumita Chakraborty and Dr. Urvashi Singh, two dentists who saw patients avoiding dental
+                visits out of fear and discomfort, SmileNest was designed to change that.
+              </p>
+              <p>
+                Today we serve hundreds of families in Whitefield and the surrounding areas, building long-term
+                relationships based on trust, transparency and genuine care for each patient&apos;s well-being.
               </p>
             </div>
           </Reveal>
@@ -1080,7 +1098,7 @@ export function AboutStory() {
 export function TeamGrid() {
   return (
     <section className="px-5 py-24 md:px-8">
-      <div className="mx-auto grid max-w-7xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-4xl gap-8 sm:grid-cols-2">
         {TEAM.map((d, i) => (
           <Reveal key={d.name} delay={i * 0.08}>
             <article className="group">
@@ -1088,8 +1106,8 @@ export function TeamGrid() {
                 <SmartImage
                   src={d.image}
                   alt={`${d.name}, ${d.role}`}
-                  sizes="(min-width:1024px) 23vw, (min-width:640px) 45vw, 90vw"
-                  className="transition-transform duration-700 group-hover:scale-105"
+                  sizes="(min-width:640px) 420px, 90vw"
+                  className="object-top transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-x-3 bottom-3 translate-y-4 rounded-2xl bg-white/90 p-4 opacity-0 backdrop-blur transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                   <p className="text-sm leading-relaxed text-muted">{d.bio}</p>
@@ -1107,99 +1125,11 @@ export function TeamGrid() {
 }
 
 /* ---------------------------------------------------------------------
-   Pricing
-   --------------------------------------------------------------------- */
-
-export function PricingCards() {
-  return (
-    <section className="px-5 py-12 md:px-8">
-      <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-3">
-        {PRICING.map((p, i) => (
-          <Reveal key={p.name} delay={i * 0.1}>
-            <div
-              className={`relative flex h-full flex-col rounded-[32px] p-8 md:p-10 ${
-                p.featured ? "bg-ink text-white shadow-[0_40px_80px_-30px_rgba(0,0,0,0.5)] lg:-translate-y-4" : "bg-white text-ink shadow-[0_20px_50px_-30px_rgba(0,0,0,0.25)]"
-              }`}
-            >
-              {p.featured && (
-                <span className="absolute right-8 top-8 rounded-full bg-peach px-3 py-1 text-xs font-semibold text-ink">Most popular</span>
-              )}
-              <h3 className="text-lg font-semibold">{p.name}</h3>
-              <p className="mt-6 font-serif text-5xl">{p.price}</p>
-              <p className={`mt-1 text-sm ${p.featured ? "text-white/60" : "text-muted"}`}>{p.note}</p>
-              <ul className="mt-8 space-y-3">
-                {p.features.map((f) => (
-                  <li key={f} className="flex gap-3">
-                    <Check className={`mt-0.5 h-5 w-5 shrink-0 ${p.featured ? "text-peach" : "text-brand"}`} />
-                    <span className={p.featured ? "text-white/85" : "text-muted"}>{f}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-10">
-                <Button href="/contact" variant={p.featured ? "light" : "dark"}>Book now</Button>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-export function TreatmentPriceTable() {
-  return (
-    <section className="px-5 py-20 md:px-8">
-      <div className="mx-auto max-w-4xl">
-        <SectionHeading eyebrow="Treatment prices" title={<>Starting prices, <em className="text-brand-dark">upfront</em></>} sub="Your exact cost depends on your case. You'll always get a written estimate before any treatment begins." />
-        <Reveal delay={0.1}>
-          <div className="mt-12 overflow-hidden rounded-[28px] bg-white shadow-[0_20px_50px_-30px_rgba(0,0,0,0.25)]">
-            {TREATMENTS.map((t) => (
-              <Link
-                key={t.slug}
-                href={`/${t.slug}`}
-                className="group flex items-center justify-between gap-4 border-b border-ink/10 px-6 py-5 transition-colors last:border-0 hover:bg-cream/70 md:px-8"
-              >
-                <span className="flex items-center gap-4">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-peach/50 text-brand-dark">
-                    <TreatmentIcon name={t.icon} />
-                  </span>
-                  <span>
-                    <span className="block font-semibold text-ink">{t.name}</span>
-                    <span className="block text-sm text-muted">{t.duration}</span>
-                  </span>
-                </span>
-                <span className="flex items-center gap-3 text-right">
-                  <span className="font-semibold text-brand-dark">from {t.priceFrom}</span>
-                  <ArrowRight className="h-4 w-4 text-ink/40 transition-transform group-hover:translate-x-1 group-hover:text-ink" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Reveal>
-        <Reveal delay={0.15}>
-          <div className="mt-6 flex items-start gap-3 rounded-2xl bg-peach/40 p-5 text-sm text-ink">
-            <Wallet className="mt-0.5 h-5 w-5 shrink-0 text-brand-dark" />
-            <p>No-cost EMI is available on implants, aligners and smile makeovers. Ask us for the options that fit your plan.</p>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------------
    Results page: photo grid with lightbox
    --------------------------------------------------------------------- */
 
 export function PhotoGrid() {
-  const photos = [
-    { src: IMG.smile1, alt: "Patient smiling after aligner treatment", span: "md:row-span-2" },
-    { src: IMG.clinic, alt: "Treatment room", span: "" },
-    { src: IMG.smile2, alt: "Bright smile after whitening", span: "" },
-    { src: IMG.chair, alt: "Dentist with patient", span: "md:row-span-2" },
-    { src: IMG.smile3, alt: "Confident smile after cosmetic treatment", span: "" },
-    { src: IMG.tools, alt: "Sterile instruments ready for treatment", span: "" },
-  ];
+  const photos = GALLERY_PHOTOS;
   const [active, setActive] = useState<number | null>(null);
 
   useEffect(() => {
@@ -1276,110 +1206,6 @@ export function PhotoGrid() {
 }
 
 /* ---------------------------------------------------------------------
-   Treatment detail (used by the six treatment pages)
-   --------------------------------------------------------------------- */
-
-export function TreatmentDetail({ slug }: { slug: string }) {
-  const t = TREATMENTS.find((x) => x.slug === slug);
-  if (!t) return null;
-  const related = TREATMENTS.filter((x) => x.slug !== slug).slice(0, 3);
-
-  return (
-    <>
-      <PageHero eyebrow="Treatment" crumb={t.name} title={t.name} sub={t.intro} image={t.image} />
-
-      <section className="px-5 md:px-8">
-        <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-3">
-          {[
-            { label: "Typical duration", value: t.duration, Icon: Clock },
-            { label: "Starting from", value: t.priceFrom, Icon: Wallet },
-            { label: "First step", value: "Consultation & 3D scan", Icon: CalendarCheck },
-          ].map(({ label, value, Icon }, i) => (
-            <Reveal key={label} delay={i * 0.08}>
-              <div className="flex items-center gap-4 rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(0,0,0,0.25)]">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-peach/50 text-brand-dark">
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span>
-                  <span className="block text-sm text-muted">{label}</span>
-                  <span className="block font-semibold text-ink">{value}</span>
-                </span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="px-5 py-24 md:px-8">
-        <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-2">
-          <div>
-            <SectionHeading align="left" eyebrow="Why choose it" title={<>What you <em className="text-brand-dark">get</em></>} />
-            <ul className="mt-10 space-y-4">
-              {t.benefits.map((b, i) => (
-                <Reveal key={b} delay={i * 0.06}>
-                  <li className="flex items-start gap-4 rounded-2xl border border-ink/10 bg-white/60 p-5">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-white">
-                      <Check className="h-4 w-4" />
-                    </span>
-                    <span className="text-lg text-ink">{b}</span>
-                  </li>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <SectionHeading align="left" eyebrow="The process" title={<>Step by <em className="text-brand-dark">step</em></>} />
-            <ol className="relative mt-10 space-y-8 border-l border-ink/15 pl-8">
-              {t.steps.map((s, i) => (
-                <Reveal key={s.title} delay={i * 0.08}>
-                  <li className="relative">
-                    <span className="absolute -left-[49px] grid h-8 w-8 place-items-center rounded-full bg-ink text-sm font-semibold text-white">
-                      {i + 1}
-                    </span>
-                    <h3 className="text-xl font-semibold text-ink">{s.title}</h3>
-                    <p className="mt-2 leading-relaxed text-muted">{s.text}</p>
-                  </li>
-                </Reveal>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 pb-24 md:px-8">
-        <FAQAccordion items={t.faqs} title={`${t.name} FAQs`} />
-      </section>
-
-      <section className="px-5 pb-24 md:px-8">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="font-serif text-3xl text-ink md:text-4xl">Related treatments</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {related.map((r, i) => (
-              <Reveal key={r.slug} delay={i * 0.08}>
-                <Link
-                  href={`/${r.slug}`}
-                  className="group flex items-center justify-between gap-4 rounded-3xl bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <span className="flex items-center gap-4">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-peach/50 text-brand-dark">
-                      <TreatmentIcon name={r.icon} />
-                    </span>
-                    <span className="font-semibold text-ink">{r.name}</span>
-                  </span>
-                  <ArrowUpRight className="h-5 w-5 text-ink/40 transition-transform group-hover:rotate-45 group-hover:text-ink" />
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <CTABanner title={`Thinking about ${t.name.toLowerCase()}?`} sub="Start with a consultation — we'll tell you honestly whether it's right for you." />
-    </>
-  );
-}
-
-/* ---------------------------------------------------------------------
    Contact
    --------------------------------------------------------------------- */
 
@@ -1432,7 +1258,7 @@ export function ContactSection() {
         <Reveal>
           <form onSubmit={onSubmit} noValidate className="rounded-[36px] bg-white p-8 shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)] md:p-12">
             <h2 className="font-serif text-3xl text-ink md:text-4xl">Book your visit</h2>
-            <p className="mt-2 text-muted">Send your details on WhatsApp — we confirm within the hour during clinic hours.</p>
+            <p className="mt-2 text-muted">Send your details on WhatsApp — we will call or message you to confirm your slot.</p>
 
             <div className="mt-8 grid gap-5 md:grid-cols-2">
               <div>
@@ -1449,7 +1275,7 @@ export function ContactSection() {
                 <label htmlFor="treatment" className="mb-2 block text-sm font-semibold text-ink">Treatment</label>
                 <select id="treatment" name="treatment" className={field} defaultValue="">
                   <option value="">General check-up</option>
-                  {TREATMENTS.map((t) => (
+                  {SERVICES.map((t) => (
                     <option key={t.slug} value={t.name}>{t.name}</option>
                   ))}
                 </select>
@@ -1492,7 +1318,7 @@ export function ContactSection() {
             { Icon: Phone, label: "Call us", value: SITE.phone, href: SITE.phoneHref },
             { Icon: MessageCircle, label: "WhatsApp", value: "Chat with the front desk", href: WHATSAPP_LINK() },
             { Icon: Mail, label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
-            { Icon: MapPin, label: "Address", value: `${SITE.address.line1}, ${SITE.address.city} ${SITE.address.postal}`, href: SITE.mapEmbed.replace("&output=embed", "") },
+            { Icon: MapPin, label: "Address", value: `${SITE.address.line1}, ${SITE.address.area}, ${SITE.address.city} ${SITE.address.postal}`, href: SITE.mapLink },
           ].map(({ Icon, label, value, href }, i) => (
             <Reveal key={label} delay={i * 0.06}>
               <a
@@ -1504,15 +1330,15 @@ export function ContactSection() {
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-peach/50 text-brand-dark transition-colors group-hover:bg-brand group-hover:text-white">
                   <Icon className="h-5 w-5" />
                 </span>
-                <span>
+                <span className="min-w-0">
                   <span className="block text-sm text-muted">{label}</span>
-                  <span className="block font-semibold text-ink">{value}</span>
+                  <span className="block break-words font-semibold text-ink">{value}</span>
                 </span>
               </a>
             </Reveal>
           ))}
           <Reveal delay={0.25}>
-            <div className="rounded-3xl bg-ink p-6 text-white">
+            <div className="bg-ember-glow rounded-3xl p-6 text-white">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-peach">
                 <Clock className="h-4 w-4" /> Clinic hours
               </p>

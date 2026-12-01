@@ -15,6 +15,7 @@ import {
   type TargetAndTransition,
   type Transition,
 } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { EASE, SmartImage } from "@/components/site";
 import { GALLERY, type GalleryCard } from "@/lib/data";
@@ -129,14 +130,82 @@ function GalleryCardItem({
       onHoverStart={() => setHovered(index)}
       onHoverEnd={() => setHovered(null)}
       style={{ zIndex: isHovered ? 50 : index + 1 }}
-      className={`relative aspect-[15/22] h-[clamp(200px,36svh,340px)] shrink-0 snap-center overflow-hidden rounded-[24px] bg-white transition-shadow duration-500 -ml-10 first:ml-0 ${shadow}`}
+      className={`relative aspect-[3/4] h-[clamp(240px,min(46svh,24vw),440px)] shrink-0 overflow-hidden rounded-[24px] bg-white transition-shadow duration-500 -ml-5 first:ml-0 ${shadow}`}
     >
       <SmartImage
         src={card.src}
         alt={card.alt}
         priority={index === 0}
-        sizes="240px"
+        sizes="(min-width:1024px) 25vw, 80vw"
       />
+    </motion.div>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   Mobile carousel — one full photo per slide, swipe or tap the dots
+   --------------------------------------------------------------------- */
+
+function MobileCarousel({ cards }: { cards: GalleryCard[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    setActive(Math.round(el.scrollLeft / el.clientWidth));
+  };
+  const goTo = (i: number) => {
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <motion.div
+      className="mt-8 lg:hidden"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.8, ease: EASE }}
+    >
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+        aria-roledescription="carousel"
+        aria-label="Smile results"
+      >
+        {cards.map((card, i) => (
+          <div
+            key={card.src + i}
+            className="flex w-full shrink-0 snap-center justify-center px-6 py-4"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${cards.length}`}
+          >
+            <div
+              className={`img-fallback relative aspect-[3/4] w-[min(78vw,360px)] overflow-hidden rounded-[24px] transition-all duration-500 ${
+                active === i ? "scale-100 shadow-[0_30px_60px_-20px_rgba(124,45,11,0.45)]" : "scale-95 opacity-70"
+              }`}
+            >
+              <Image src={card.src} alt={card.alt} fill sizes="(min-width:640px) 360px, 78vw" priority={i === 0} className="object-cover" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-5 flex items-center justify-center gap-2">
+        {cards.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => goTo(i)}
+            aria-label={`Show photo ${i + 1}`}
+            aria-current={active === i}
+            className={`h-2.5 rounded-full transition-all duration-500 ${active === i ? "w-8 bg-brand-dark" : "w-2.5 bg-brand-dark/25"}`}
+          />
+        ))}
+      </div>
+      <p className="mt-3 text-center text-xs text-muted">Swipe to see more</p>
     </motion.div>
   );
 }
@@ -144,7 +213,7 @@ function GalleryCardItem({
 export function Results({
   titleLead = "Results Worth",
   titleTail = "Thinking About It",
-  sub = "Every transformation starts with a scan and an honest conversation — and ends with a smile worth a second look. Here are a few results, exactly as they are.",
+  sub = "Every smile starts with a warm welcome and an honest conversation. Here are a few moments from SmileNest.",
   cards = GALLERY,
 }: {
   titleLead?: string;
@@ -162,7 +231,7 @@ export function Results({
   const parallaxX = useTransform(scrollYProgress, [0, 1], [20, -20]); // ~40px drift in total
 
   return (
-    <section ref={sectionRef} id="results" className="relative flex min-h-svh flex-col justify-center overflow-hidden bg-cream pb-8 pt-24">
+    <section ref={sectionRef} id="results" className="relative flex flex-col justify-center overflow-hidden bg-cream pb-16 pt-20 lg:min-h-svh lg:pb-8 lg:pt-24">
       <div className="mx-auto max-w-3xl px-6 text-center">
         <motion.h2
           initial={{ opacity: 0, y: reduce ? 0 : 24 }}
@@ -185,11 +254,15 @@ export function Results({
         </motion.p>
       </div>
 
-      <motion.div style={{ x: reduce ? 0 : parallaxX }} className="mt-2">
+      {/* Phones & tablets: swipe through one complete photo at a time */}
+      <MobileCarousel cards={cards} />
+
+      {/* Laptop & desktop: fanned cards */}
+      <motion.div style={{ x: reduce ? 0 : parallaxX }} className="mt-4 hidden lg:block">
         <div
           ref={rowRef}
           onMouseLeave={() => setHovered(null)}
-          className="no-scrollbar flex snap-x snap-mandatory items-center overflow-x-auto px-10 py-8 md:justify-center md:overflow-visible md:px-6"
+          className="flex items-center justify-center px-6 py-10"
         >
           {cards.map((card, i) => (
             <GalleryCardItem

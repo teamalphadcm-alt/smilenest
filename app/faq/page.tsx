@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { CTABanner, FAQAccordion, PageHero } from "@/components/site";
-import { FAQS, TREATMENTS } from "@/lib/data";
+import { FAQS, SERVICES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Answers to common questions about appointments, payments, hygiene and treatments at Smile Nest.",
+  title: "Dental FAQs — Appointments, Treatments & Costs",
+  description: "Answers to common questions about appointments, timings, payments and dental treatments at SmileNest Dental Clinic, Whitefield, Bengaluru.",
   alternates: { canonical: "/faq" },
 };
 
-const allFaqs = [...FAQS, ...TREATMENTS.flatMap((t) => t.faqs)];
+const allFaqs = [...FAQS, ...SERVICES.flatMap((t) => t.faqs)];
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -30,7 +30,7 @@ export default function FAQPage() {
       />
       <section className="space-y-16 px-5 pb-24 md:px-8">
         <FAQAccordion title="General" />
-        {TREATMENTS.map((t) => (
+        {SERVICES.map((t) => (
           <FAQAccordion key={t.slug} items={t.faqs} title={t.name} />
         ))}
       </section>

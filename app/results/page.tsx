@@ -4,7 +4,7 @@ import { CTABanner, PageHero, PhotoGrid } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Results & Gallery",
-  description: "See smiles transformed at Smile Nest and take a look inside our clinic.",
+  description: "See smile results from SmileNest Dental Clinic, Whitefield, and take a look inside our modern, family-friendly clinic.",
   alternates: { canonical: "/results" },
 };
 
