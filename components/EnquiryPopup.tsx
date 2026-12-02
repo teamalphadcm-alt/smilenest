@@ -9,6 +9,7 @@
    The enquiry is sent to the clinic on WhatsApp (no server needed).
    ===================================================================== */
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarCheck, CheckCircle2, MessageCircle, Phone, X } from "lucide-react";
@@ -183,7 +184,7 @@ export function EnquiryPopup() {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center sm:p-5"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm sm:p-5"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -196,11 +197,11 @@ export function EnquiryPopup() {
               aria-modal="true"
               aria-labelledby="enquiry-title"
               onClick={(e) => e.stopPropagation()}
-              initial={{ y: 60, opacity: 0, scale: 0.97 }}
+              initial={{ y: 20, opacity: 0, scale: 0.95 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 40, opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              className="relative max-h-[90dvh] w-full max-w-[420px] overflow-y-auto rounded-t-[28px] bg-white shadow-[0_40px_90px_-20px_rgba(60,20,5,0.6)] sm:rounded-[28px]"
+              exit={{ y: 10, opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="relative max-h-[90dvh] w-full max-w-[420px] overflow-y-auto rounded-[24px] bg-white shadow-[0_40px_90px_-20px_rgba(60,20,5,0.6)] sm:rounded-[28px]"
             >
               {/* Header band */}
               <div className="bg-orange-sunset relative overflow-hidden px-5 pb-5 pt-5 text-white sm:px-6">
@@ -213,6 +214,10 @@ export function EnquiryPopup() {
                 >
                   <X className="h-4 w-4" />
                 </button>
+                <div className="relative mb-3 flex items-center gap-2">
+                  <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 brightness-0 invert" />
+                  <Image src="/logo-wordmark-light.png" alt={SITE.name} width={399} height={120} className="h-8 w-auto" />
+                </div>
                 {ENQUIRY.offer && (
                   <span className="relative inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]">
                     {ENQUIRY.offer}

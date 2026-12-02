@@ -51,7 +51,7 @@ export function Hero() {
         <div className="lg:grid lg:min-h-svh lg:grid-cols-[minmax(0,1fr)_clamp(440px,38vw,760px)] lg:grid-rows-[1fr_auto]">
           {/* ---------- Main area ---------- */}
           <div
-            className={`relative flex flex-col pb-6 pr-5 pt-32 md:pr-8 lg:pb-12 lg:pt-36 ${PAD_L}`}
+            className={`relative flex flex-col pb-6 pr-5 pt-32 md:pr-8 lg:col-span-2 lg:pb-12 lg:pt-36 ${PAD_L}`}
           >
             <motion.p
               initial={{ opacity: 0, y: reduce ? 0 : 20 }}
@@ -67,7 +67,7 @@ export function Hero() {
               initial={{ opacity: 0, y: reduce ? 0 : 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2, delay: 0.1, ease: EASE }}
-              className="pointer-events-none relative order-3 mt-8 flex h-[min(38svh,320px)] justify-center lg:order-none lg:absolute lg:inset-y-0 lg:left-[74%] lg:mt-0 lg:h-auto lg:w-0 lg:items-center lg:pt-14"
+              className="pointer-events-none relative order-3 mt-8 flex h-[min(38svh,320px)] justify-center lg:order-none lg:absolute lg:inset-y-0 lg:left-[64%] lg:mt-0 lg:h-auto lg:w-0 lg:items-center lg:pt-14"
             >
               <motion.div
                 animate={reduce ? undefined : { y: [0, -14, 0] }}
@@ -114,8 +114,8 @@ export function Hero() {
             </Link>
           </div>
 
-          {/* ---------- Team column ---------- */}
-          <aside className="relative flex flex-col border-t border-white/15 px-5 pb-10 pt-10 md:px-8 lg:px-6 lg:border-t-0 lg:pb-12 lg:pt-36 lg:before:absolute lg:before:bottom-0 lg:before:left-0 lg:before:top-28 lg:before:w-px lg:before:bg-white/15">
+          {/* ---------- Team column (phones/tablets only) ---------- */}
+          <aside className="relative flex flex-col border-t border-white/15 px-5 pb-10 pt-10 md:px-8 lg:hidden">
             <p className="max-w-[20rem] text-lg leading-snug text-peach/90 md:text-xl md:leading-snug">
               Select from our team of highly skilled and experienced dentists
             </p>
