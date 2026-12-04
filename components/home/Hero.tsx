@@ -21,7 +21,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, Award, CalendarCheck, Pause, Phone, Play, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { EASE } from "@/components/motion";
+import { EASE, IN_VIEW } from "@/components/motion";
 import { SmartImage, buttonClass, openEnquiry } from "@/components/site";
 import { SERVICES, SITE, TEAM } from "@/lib/data";
 
@@ -495,7 +495,7 @@ function TeamCards() {
           key={m.name}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={IN_VIEW}
           transition={{ delay: i * 0.1, duration: 0.7, ease: EASE }}
           className="overflow-hidden rounded-[20px] bg-ink/60"
         >

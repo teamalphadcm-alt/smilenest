@@ -1,3 +1,4 @@
+import { toList } from "@/lib/cms/lists";
 import { notFound } from "next/navigation";
 import { PostEditor } from "@/components/admin/PostEditor";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
@@ -44,11 +45,11 @@ export default async function EditPostPage({
           authorName: post.authorName,
           categoryId: post.categoryId ?? "",
           tags: post.tags.map((t) => t.name),
-          relatedServices: post.relatedServices,
+          relatedServices: toList(post.relatedServices),
           featured: post.featured,
           seoTitle: post.seoTitle ?? "",
           seoDescription: post.seoDescription ?? "",
-          seoKeywords: post.seoKeywords,
+          seoKeywords: toList(post.seoKeywords),
           canonicalUrl: post.canonicalUrl ?? "",
           ogImage: post.ogImage ?? "",
           noindex: post.noindex,

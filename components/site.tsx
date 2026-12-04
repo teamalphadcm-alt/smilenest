@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ServiceThumb } from "@/components/ServiceThumb";
-import { ClipReveal, EASE, Reveal, WordReveal } from "@/components/motion";
+import { ClipReveal, EASE, Reveal, WordReveal, IN_VIEW } from "@/components/motion";
 import { FEATURED_SERVICES, NAV, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
 
 export { EASE, Reveal } from "@/components/motion";
@@ -626,7 +626,7 @@ export function Footer() {
           <motion.p
             initial={{ y: reduce ? 0 : "60%", opacity: 0 }}
             whileInView={{ y: "0%", opacity: 1 }}
-            viewport={{ once: true }}
+            viewport={IN_VIEW}
             transition={{ duration: 1.2, ease: EASE }}
             className="select-none whitespace-nowrap text-center font-serif text-[21vw] leading-[0.85] text-white/[0.05] lg:text-[220px]"
           >
@@ -819,7 +819,7 @@ export function PageHero({
 
 export function Counter({ value, decimals = 0 }: { value: number; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const inView = useInView(ref, IN_VIEW);
   const reduce = useReducedMotion();
   const [display, setDisplay] = useState(reduce ? value : 0);
 

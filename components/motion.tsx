@@ -11,6 +11,7 @@
 
 import {
   motion,
+  useInView,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -19,9 +20,13 @@ import {
 import {
   Children,
   cloneElement,
+  createContext,
   createElement,
   isValidElement,
+  useContext,
+  useEffect,
   useRef,
+  useState,
   type ElementType,
   type ReactElement,
   type ReactNode,
@@ -29,8 +34,12 @@ import {
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* How much of an element must be visible before it animates. */
-const VIEWPORT = { once: true, amount: 0.2 } as const;
+/* When an entrance animation starts: once the element's top has come
+   about a fifth of the way up the screen — so it plays while you are
+   actually looking at it, not as soon as a sliver peeks in at the
+   bottom. Works the same for short and very tall elements. */
+export const IN_VIEW = { once: true, margin: "0px 0px -20% 0px" } as const;
+const VIEWPORT = IN_VIEW;
 
 /* ---------------------------------------------------------------------
    Reveal — fade in from a direction (or scale / blur).
@@ -93,6 +102,10 @@ export function Reveal({
 /* ---------------------------------------------------------------------
    Stagger — children animate one after another.
    Use <Stagger> as the list and <StaggerItem> for each child.
+
+   Each item waits until it is itself on screen, so on a long list (or a
+   phone) the lower items still animate when you scroll down to them.
+   Items that come into view together play in sequence.
    --------------------------------------------------------------------- */
 
 const staggerParent = (gap: number, delay: number): Variants => ({
@@ -100,32 +113,30 @@ const staggerParent = (gap: number, delay: number): Variants => ({
   show: { transition: { staggerChildren: gap, delayChildren: delay } },
 });
 
+type StaggerClock = { gap: number; delay: number; last: number; count: number };
+const StaggerContext = createContext<{ current: StaggerClock } | null>(null);
+
 export function Stagger({
   children,
   className = "",
   gap = 0.08,
   delay = 0,
   as = "div",
-  amount = 0.15,
 }: {
   children: ReactNode;
   className?: string;
   gap?: number;
   delay?: number;
   as?: "div" | "ul" | "ol";
+  /** @deprecated items now trigger individually */
   amount?: number;
 }) {
-  const Tag = motion[as];
+  const clock = useRef<StaggerClock>({ gap, delay, last: -Infinity, count: 0 });
+  const Tag = as as ElementType;
   return (
-    <Tag
-      className={className}
-      variants={staggerParent(gap, delay)}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount }}
-    >
-      {children}
-    </Tag>
+    <StaggerContext.Provider value={clock}>
+      <Tag className={className}>{children}</Tag>
+    </StaggerContext.Provider>
   );
 }
 
@@ -143,7 +154,29 @@ export function StaggerItem({
   as?: "div" | "li" | "article";
 }) {
   const reduce = useReducedMotion();
+  const clock = useContext(StaggerContext);
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, IN_VIEW);
+  const [delay, setDelay] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!inView || delay !== null) return;
+    let d = 0;
+    if (clock) {
+      const c = clock.current;
+      const now = performance.now();
+      // Items entering within a short window form one sequence.
+      if (now - c.last > 350) c.count = 0;
+      d = (c.count === 0 && c.last === -Infinity ? c.delay : 0) + c.count * c.gap;
+      c.count += 1;
+      c.last = now;
+    }
+    setDelay(d);
+  }, [inView, delay, clock]);
+
   const Tag = motion[as];
+  const d = reduce ? 0 : (delay ?? 0);
+  // Named states, so nested elements with their own variants follow along.
   const variants: Variants = {
     hidden: reduce ? { opacity: 0 } : hiddenState(from, y),
     show: {
@@ -152,11 +185,17 @@ export function StaggerItem({
       y: 0,
       scale: 1,
       filter: "blur(0px)",
-      transition: { duration: reduce ? 0.3 : 0.75, ease: EASE },
+      transition: { duration: reduce ? 0.3 : 0.75, delay: d, delayChildren: d, ease: EASE },
     },
   };
   return (
-    <Tag className={className} variants={variants}>
+    <Tag
+      ref={ref as never}
+      className={className}
+      variants={variants}
+      initial="hidden"
+      animate={delay !== null ? "show" : "hidden"}
+    >
       {children}
     </Tag>
   );
@@ -236,7 +275,7 @@ export function WordReveal({
     const Plain = as as ElementType;
     return <Plain className={className}>{children}</Plain>;
   }
-  const trigger = animateOnMount ? { animate: "show" } : { whileInView: "show", viewport: { once: true, amount: 0.4 } };
+  const trigger = animateOnMount ? { animate: "show" } : { whileInView: "show", viewport: IN_VIEW };
   return (
     <Tag className={className} initial="hidden" {...trigger} variants={staggerParent(gap, delay)}>
       {splitWords(children)}

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { uploadImage, uploadsConfigured } from "@/lib/cms/cloudinary";
+import { saveImage } from "@/lib/cms/storage";
 
 /* POST multipart/form-data { file, alt? } → { id, url, width, height }
-   Signed-in users only. Files go to Cloudinary — never into the repo. */
+   Signed-in users only. Files are saved on this server (data/uploads). */
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 
@@ -22,12 +22,6 @@ function sniff(b: Uint8Array): string | null {
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
-  if (!uploadsConfigured()) {
-    return NextResponse.json(
-      { error: "Image uploads aren't set up yet. Add your Cloudinary keys to the environment, or paste an image link instead." },
-      { status: 503 },
-    );
-  }
 
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_BYTES + 64 * 1024) return NextResponse.json({ error: "Images must be 5 MB or smaller." }, { status: 413 });
@@ -48,13 +42,13 @@ export async function POST(request: Request) {
 
   const alt = String(form.get("alt") ?? "").trim().slice(0, 200) || null;
   try {
-    const up = await uploadImage(new Blob([bytes], { type: `image/${kind}` }));
+    const up = await saveImage(bytes, kind);
     const media = await db.media.create({
       data: { url: up.url, publicId: up.publicId, width: up.width, height: up.height, bytes: up.bytes, format: up.format, alt, uploadedById: user.id },
     });
     return NextResponse.json({ id: media.id, url: media.url, width: media.width, height: media.height, alt: media.alt });
   } catch (e) {
     console.error("upload failed", e);
-    return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 502 });
+    return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
   }
 }

@@ -2,12 +2,13 @@
    Safe to run more than once: posts that already exist (same slug) are
    left untouched.   Run with:  npx prisma db seed */
 
-import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../lib/generated/prisma/client";
 import { POSTS, type BlogBlock } from "../lib/blog";
 import { slugify } from "../lib/cms/slug";
+import { databaseUrl } from "../lib/db-url";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+const db = new PrismaClient({ adapter: new PrismaBetterSqlite3({ url: databaseUrl() }) });
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -50,10 +51,10 @@ async function main() {
         publishAt: new Date(`${p.date}T09:00:00+05:30`),
         readMins: p.readMins,
         authorName: p.author,
-        relatedServices: p.related ?? [],
+        relatedServices: JSON.stringify(p.related ?? []),
         seoTitle: p.title.length <= 70 ? p.title : undefined,
         seoDescription: p.metaDescription.slice(0, 170),
-        seoKeywords: p.keywords,
+        seoKeywords: JSON.stringify(p.keywords),
         categoryId: category.id,
         tags: {
           connectOrCreate: p.keywords.slice(0, 4).map((k) => ({

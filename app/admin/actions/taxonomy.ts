@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
-import { deleteImage } from "@/lib/cms/cloudinary";
+import { deleteImage } from "@/lib/cms/storage";
 import { revalidateBlog } from "@/lib/cms/revalidate";
 import { taxonomyInput } from "@/lib/cms/schemas";
 import { slugify } from "@/lib/cms/slug";

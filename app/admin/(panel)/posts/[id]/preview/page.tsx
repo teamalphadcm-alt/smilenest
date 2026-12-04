@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { PostArticle } from "@/components/PostArticle";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
-import { relatedPosts } from "@/lib/cms/public";
+import { relatedPosts, withLists } from "@/lib/cms/public";
 
 export const metadata = { title: "Preview", robots: { index: false } };
 
@@ -13,8 +13,9 @@ export const metadata = { title: "Preview", robots: { index: false } };
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
   const { id } = await params;
-  const post = await db.post.findUnique({ where: { id }, include: { category: true, tags: true } });
-  if (!post) notFound();
+  const row = await db.post.findUnique({ where: { id }, include: { category: true, tags: true } });
+  if (!row) notFound();
+  const post = withLists(row);
   const related = await relatedPosts(post);
   return (
     <div className="-mx-4 -my-6 md:-mx-8 md:-my-10">

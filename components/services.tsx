@@ -6,11 +6,11 @@
    ===================================================================== */
 
 import Link from "next/link";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowUpRight, CalendarCheck, Clock, Phone, Sparkles, Stethoscope } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ServiceThumb } from "@/components/ServiceThumb";
-import { ClipReveal, EASE, Reveal, ScrollLine, Stagger, StaggerItem, WordReveal } from "@/components/motion";
+import { ClipReveal, EASE, Reveal, ScrollLine, Stagger, StaggerItem, WordReveal, IN_VIEW } from "@/components/motion";
 import { CTABanner, FAQAccordion } from "@/components/sections";
 import { Button, Eyebrow, PageHero, SectionHeading, SmartImage, buttonClass, openEnquiry } from "@/components/site";
 import { FEATURED_SERVICES, SERVICES, SITE, TEAM, type Service } from "@/lib/data";
@@ -32,9 +32,9 @@ function useAutoCycle(count: number, on: boolean, ms: number, index: number, set
 }
 
 /* ---------------------------------------------------------------------
-   Featured services showcase
+   Featured services showcase — dark ember section with orange accents.
    Desktop: numbered list + sticky image that swaps on hover/focus.
-   Phones/tablets: swipeable rail of tall picture cards.
+   Phones/tablets: a "stage" card driven by a row of service chips.
    --------------------------------------------------------------------- */
 
 type Heading = { eyebrow: string; title: ReactNode; sub?: string };
@@ -43,7 +43,7 @@ const DEFAULT_HEADING: Heading = {
   eyebrow: "Our services",
   title: (
     <>
-      Complete dental care <em className="text-brand-dark">for your whole family</em>
+      Complete dental care <em className="text-brand">for your whole family</em>
     </>
   ),
   sub: "From preventive check-ups to dental implants and laser treatment — specialist care in Whitefield, all under one roof.",
@@ -68,13 +68,20 @@ export function ServicesGrid({
   useAutoCycle(services.length, cycling, CYCLE_MS, active, setActive);
 
   return (
-    <section className="overflow-hidden py-14 md:py-20">
-      <div className="mx-auto max-w-7xl px-5 md:px-8">
+    <section className="bg-ember-glow relative overflow-hidden py-16 text-white md:py-24">
+      {/* decor: fine grid + drifting orange glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(white_1px,transparent_1px),linear-gradient(90deg,white_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"
+      />
+      <div aria-hidden className="animate-blob pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-brand/25 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         {withHeading && (
-          <div className="mb-8 flex flex-col items-start justify-between gap-6 md:mb-10 md:flex-row md:items-end">
-            <SectionHeading align="left" eyebrow={heading.eyebrow} title={heading.title} sub={heading.sub} />
+          <div className="mb-9 flex flex-col items-start justify-between gap-6 md:mb-12 md:flex-row md:items-end">
+            <SectionHeading align="left" tone="light" eyebrow={heading.eyebrow} title={heading.title} sub={heading.sub} />
             <Reveal delay={0.2} className="hidden md:block">
-              <Button href="/services" variant="outline">
+              <Button href="/services" variant="outline-light">
                 All {SERVICES.length} services
               </Button>
             </Reveal>
@@ -88,11 +95,11 @@ export function ServicesGrid({
           onMouseLeave={() => setHovering(false)}
           className="hidden items-center gap-12 lg:grid lg:grid-cols-[1.1fr_0.9fr] xl:gap-16"
         >
-          <Stagger as="ol" className="border-t border-ink/10" gap={0.06}>
+          <Stagger as="ol" className="border-t border-white/10" gap={0.06}>
             {services.map((svc, i) => {
               const on = i === active;
               return (
-                <StaggerItem as="li" key={svc.slug} from="left" className="border-b border-ink/10">
+                <StaggerItem as="li" key={svc.slug} from="left" className="border-b border-white/10">
                   <Link
                     href={`/services/${svc.slug}`}
                     onMouseEnter={() => setActive(i)}
@@ -100,16 +107,16 @@ export function ServicesGrid({
                     className="group relative block py-3.5 focus-visible:outline-none"
                   >
                     <span className="flex items-center gap-5">
-                      <span className={`w-7 font-sans text-xs font-semibold tabular-nums transition-colors ${on ? "text-brand" : "text-ink/30"}`}>
+                      <span className={`w-7 font-sans text-xs font-semibold tabular-nums transition-colors ${on ? "text-brand" : "text-white/30"}`}>
                         {num(i)}
                       </span>
                       <span
-                        className={`flex-1 font-serif text-2xl leading-tight transition-all duration-500 xl:text-[1.7rem] ${on ? "translate-x-2 text-ink" : "text-ink/35 group-hover:text-ink/60"}`}
+                        className={`flex-1 font-serif text-2xl leading-tight transition-all duration-500 xl:text-[1.7rem] ${on ? "translate-x-2 text-white" : "text-white/40 group-hover:text-white/70"}`}
                       >
                         {svc.name}
                       </span>
                       <span
-                        className={`grid h-9 w-9 place-items-center rounded-full border transition-all duration-500 ${on ? "rotate-45 border-brand-dark bg-brand-dark text-white" : "border-ink/15 text-ink/40"}`}
+                        className={`grid h-9 w-9 place-items-center rounded-full border transition-all duration-500 ${on ? "rotate-45 border-brand bg-brand text-ink" : "border-white/15 text-white/40"}`}
                       >
                         <ArrowUpRight className="h-4 w-4" />
                       </span>
@@ -123,7 +130,7 @@ export function ServicesGrid({
                           transition={{ duration: 0.45, ease: EASE }}
                           className="block overflow-hidden pl-12"
                         >
-                          <span className="block pt-1.5 text-sm text-muted">{svc.short}</span>
+                          <span className="block pt-1.5 text-sm text-white/65">{svc.short}</span>
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -146,7 +153,7 @@ export function ServicesGrid({
 
           <div className="relative">
             <div className="sticky top-28">
-              <ClipReveal from="right" className="relative aspect-square overflow-hidden rounded-[32px] bg-sand shadow-[0_40px_80px_-35px_rgba(124,45,11,0.6)]">
+              <ClipReveal from="right" className="relative aspect-square overflow-hidden rounded-[32px] bg-ember shadow-[0_40px_80px_-35px_rgba(0,0,0,0.7)] ring-1 ring-white/10">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={s.slug}
@@ -161,8 +168,8 @@ export function ServicesGrid({
                     </div>
                   </motion.div>
                 </AnimatePresence>
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent" />
-                <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-dark backdrop-blur">
+                <div className="absolute inset-0 bg-gradient-to-t from-ember/90 via-ember/10 to-transparent" />
+                <span className="absolute left-5 top-5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-ink">
                   {s.category}
                 </span>
                 <AnimatePresence mode="wait">
@@ -175,12 +182,12 @@ export function ServicesGrid({
                     className="absolute inset-x-6 bottom-6 flex items-end justify-between gap-4 text-white"
                   >
                     <span>
-                      <span className="block font-serif text-4xl leading-none text-white/35">{num(active)}</span>
+                      <span className="block font-serif text-4xl leading-none text-brand/70">{num(active)}</span>
                       <span className="mt-1 block font-serif text-2xl">{s.name}</span>
                     </span>
                     <Link
                       href={`/services/${s.slug}`}
-                      className={buttonClass("light", "shrink-0")}
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-ink transition-colors hover:bg-white"
                     >
                       Explore <ArrowUpRight className="h-4 w-4" />
                     </Link>
@@ -192,90 +199,246 @@ export function ServicesGrid({
         </div>
       </div>
 
-      {/* Phones & tablets: swipe rail */}
-      <ServiceRail services={services} />
+      {/* Phones & tablets */}
+      <ServiceStage services={services} />
 
-      <div className="mt-8 px-5 md:hidden">
-        <Button href="/services" variant="outline" className="w-full">
-          All {SERVICES.length} services
-        </Button>
-      </div>
+      <Reveal delay={0.1} className="relative mt-9 px-5 md:hidden">
+        <Link
+          href="/services"
+          className="group flex min-h-13 w-full items-center justify-between rounded-full border border-white/15 bg-white/5 py-2 pl-6 pr-2 text-sm font-semibold text-white backdrop-blur transition-colors active:bg-white/10"
+        >
+          Explore all {SERVICES.length} services
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-brand text-ink transition-transform group-active:rotate-45">
+            <ArrowUpRight className="h-4 w-4" />
+          </span>
+        </Link>
+      </Reveal>
     </section>
   );
 }
 
-function ServiceRail({ services }: { services: Service[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = useState(0);
-  const reduce = useReducedMotion();
-  const onScreen = useInView(ref, { amount: 0.5 });
-  const [heldUntil, setHeldUntil] = useState(0);
-  const hold = () => setHeldUntil(Date.now() + 6000);
+/* ---------------------------------------------------------------------
+   Mobile "stage": one large card shows the selected service; a row of
+   chips below picks which one. Auto-advances while on screen, swipe the
+   card to move, and touching anything pauses autoplay briefly.
+   --------------------------------------------------------------------- */
 
-  // Glide to the next card every few seconds while on screen; a touch pauses it.
+const HOLD_MS = 7000;
+
+function ServiceStage({ services }: { services: Service[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const reduce = !!useReducedMotion();
+  const onScreen = useInView(wrapRef, { amount: 0.35 });
+  const [active, setActive] = useState(0);
+  const [dir, setDir] = useState(1);
+  const [held, setHeld] = useState(false);
+  const n = services.length;
+  const s = services[active];
+  const cycling = !reduce && onScreen && !held && n > 1;
+
+  // Release a hold after a few seconds.
   useEffect(() => {
-    if (reduce || !onScreen) return;
-    const wait = Math.max(heldUntil - Date.now(), 0) + 3500;
-    const id = setTimeout(() => {
-      const el = ref.current;
-      const card = el?.querySelector<HTMLElement>("a");
-      if (!el || !card || document.hidden) return setHeldUntil(Date.now());
-      const step = card.offsetWidth + 12;
-      const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 4;
-      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + step, behavior: "smooth" });
-      setHeldUntil(Date.now() - 1); // re-arm for the next step
-    }, wait);
+    if (!held) return;
+    const id = setTimeout(() => setHeld(false), HOLD_MS);
     return () => clearTimeout(id);
-  }, [reduce, onScreen, heldUntil]);
+  }, [held, active]);
+
+  // Autoplay.
+  useEffect(() => {
+    if (!cycling) return;
+    const id = setTimeout(() => {
+      if (document.hidden) return;
+      setDir(1);
+      setActive((i) => (i + 1) % n);
+    }, CYCLE_MS);
+    return () => clearTimeout(id);
+  }, [cycling, active, n]);
+
+  // Keep the active chip centred in its row (scrolls the row only, never the page).
+  useEffect(() => {
+    const rail = chipsRef.current;
+    const chip = rail?.children[active] as HTMLElement | undefined;
+    if (!rail || !chip) return;
+    rail.scrollTo({ left: chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+  }, [active, reduce]);
+
+  const select = (i: number) => {
+    setHeld(true);
+    setDir(i > active || (active === n - 1 && i === 0) ? 1 : -1);
+    setActive(i);
+  };
+  const step = (d: number) => select((active + d + n) % n);
 
   return (
-    <div className="lg:hidden">
-      <Stagger>
-        <div
-          ref={ref}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            setProgress(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth));
+    <div ref={wrapRef} className="relative lg:hidden">
+      {/* Stage card */}
+      <motion.div
+        initial={reduce ? false : { clipPath: "inset(12% 8% 12% 8% round 32px)", opacity: 0 }}
+        whileInView={{ clipPath: "inset(0% 0% 0% 0% round 30px)", opacity: 1 }}
+        viewport={IN_VIEW}
+        transition={{ duration: 1, ease: EASE }}
+        className="mx-5 md:mx-8"
+      >
+        <motion.div
+          onPanEnd={(_, info) => {
+            if (Math.abs(info.offset.x) < 50 || Math.abs(info.offset.y) > Math.abs(info.offset.x)) return;
+            step(info.offset.x < 0 ? 1 : -1);
           }}
-          onPointerDown={hold}
-          onTouchStart={hold}
-          className="rail no-scrollbar gap-3 px-5 pb-2 md:px-8"
-          aria-label="Featured services"
+          style={{ touchAction: "pan-y" }}
+          className="relative aspect-[4/5] overflow-hidden rounded-[30px] bg-ember shadow-[0_40px_70px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:aspect-[16/12]"
         >
-          {services.map((svc, i) => (
-            <StaggerItem key={svc.slug} from="right" y={60} className="shrink-0">
-              <Link
-                href={`/services/${svc.slug}`}
-                className="group relative block aspect-[3/4] w-[72vw] max-w-[300px] overflow-hidden rounded-[26px] text-white shadow-[0_24px_50px_-28px_rgba(124,45,11,0.7)]"
+          {/* photo — wipes in from the side it's coming from */}
+          <AnimatePresence initial={false} custom={dir}>
+            <motion.div
+              key={s.slug}
+              custom={dir}
+              className="absolute inset-0"
+              variants={{
+                enter: (d: number) => ({ clipPath: d > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)", scale: 1.18 }),
+                center: { clipPath: "inset(0% 0% 0% 0%)", scale: 1 },
+                exit: { scale: 1.06, opacity: 0.5 },
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: reduce ? 0 : 0.95, ease: EASE }}
+            >
+              <div className="animate-kenburns absolute inset-0">
+                <SmartImage src={s.image} alt={`${s.name} at SmileNest Dental Clinic, Whitefield`} sizes="(min-width:768px) 90vw, 92vw" />
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ember via-ember/35 to-ember/10" />
+
+          {/* top row */}
+          <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={s.category}
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.3 }}
+                className="rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink"
               >
-                <div className="animate-kenburns absolute inset-0" style={{ animationDelay: `${-i * 2.5}s` }}>
-                  <SmartImage
-                    src={svc.image}
-                    alt={`${svc.name} at SmileNest Dental Clinic, Whitefield`}
-                    sizes="(min-width:640px) 300px, 72vw"
-                  />
-                </div>
-                <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
-                <span className="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-brand-dark">
-                  {svc.category}
-                </span>
-                <span className="absolute right-4 top-4 font-serif text-2xl text-white/70">{num(i)}</span>
-                <span className="absolute inset-x-4 bottom-4">
-                  <span className="block font-serif text-2xl leading-tight">{svc.name}</span>
-                  <span className="mt-1 line-clamp-2 block text-sm text-white/75">{svc.short}</span>
-                </span>
-              </Link>
-            </StaggerItem>
-          ))}
-          <span className="w-2 shrink-0" aria-hidden />
-        </div>
-      </Stagger>
-      <div className="mx-5 mt-5 h-1 overflow-hidden rounded-full bg-ink/10 md:mx-8" aria-hidden>
-        <motion.div className="h-full origin-left rounded-full bg-brand-dark" style={{ scaleX: Math.max(0.12, progress) }} />
-      </div>
+                {s.category}
+              </motion.span>
+            </AnimatePresence>
+            <span className="rounded-full bg-ember/50 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
+              {num(active)} <span className="text-white/50">/ {num(n - 1)}</span>
+            </span>
+          </div>
+
+          {/* copy */}
+          <div className="absolute inset-x-5 bottom-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={s.slug}
+                initial="hidden"
+                animate="show"
+                exit="out"
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.08, delayChildren: 0.25 } },
+                  out: { opacity: 0, y: -10, transition: { duration: 0.25 } },
+                }}
+              >
+                <motion.span
+                  variants={stageLine}
+                  aria-hidden
+                  className="block font-serif text-[76px] leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(234,152,43,0.7)]"
+                >
+                  {num(active)}
+                </motion.span>
+                <motion.h3 variants={stageLine} className="mt-3 font-serif text-[30px] leading-[1.05] text-white">
+                  {s.name}
+                </motion.h3>
+                <motion.p variants={stageLine} className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/75">
+                  {s.short}
+                </motion.p>
+                <motion.div variants={stageLine} className="mt-5 flex items-center gap-3">
+                  <Link
+                    href={`/services/${s.slug}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand pl-5 pr-1.5 text-sm font-semibold text-ink shadow-[0_12px_26px_-12px_rgba(234,152,43,0.9)] active:scale-[0.97]"
+                  >
+                    Explore treatment
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </Link>
+                </motion.div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* autoplay timer */}
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
+            <motion.div
+              key={`${active}-${cycling}`}
+              className="h-full origin-left bg-brand"
+              initial={{ scaleX: cycling ? 0 : 1 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: cycling ? CYCLE_MS / 1000 : 0.3, ease: "linear" }}
+            />
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* chip selector */}
+      <motion.div
+        ref={chipsRef}
+        initial="hidden"
+        whileInView="show"
+        viewport={IN_VIEW}
+        variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.3 } } }}
+        className="no-scrollbar mt-5 flex gap-2 overflow-x-auto px-5 pb-1 md:px-8"
+        role="tablist"
+        aria-label="Choose a service"
+      >
+        {services.map((svc, i) => {
+          const on = i === active;
+          return (
+            <motion.button
+              key={svc.slug}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => select(i)}
+              variants={{
+                hidden: { opacity: 0, x: 40 },
+                show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } },
+              }}
+              whileTap={{ scale: 0.95 }}
+              className={`relative flex shrink-0 items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium transition-colors duration-300 ${
+                on ? "text-ink" : "border border-white/10 bg-white/5 text-white/75"
+              }`}
+            >
+              {on && (
+                <motion.span
+                  layoutId="service-chip"
+                  className="absolute inset-0 rounded-full bg-brand"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                />
+              )}
+              <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20">
+                <SmartImage src={svc.image} alt="" sizes="32px" />
+              </span>
+              <span className="relative whitespace-nowrap">{svc.name}</span>
+            </motion.button>
+          );
+        })}
+        <span className="w-1 shrink-0" aria-hidden />
+      </motion.div>
     </div>
   );
 }
+
+const stageLine: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
+};
 
 /* ---------------------------------------------------------------------
    All services — filterable (Services page)

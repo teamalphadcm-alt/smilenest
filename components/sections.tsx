@@ -40,6 +40,7 @@ import {
   Stagger,
   StaggerItem,
   WordReveal,
+  IN_VIEW,
 } from "@/components/motion";
 import { Button, Eyebrow, SectionHeading, SmartImage, buttonClass } from "@/components/site";
 import {
@@ -166,7 +167,7 @@ export function KidsSection() {
             className="mt-7 flex flex-wrap gap-2 md:mt-9"
             initial={reduce ? false : "hidden"}
             whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={IN_VIEW}
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.22, delayChildren: 0.1 } } }}
           >
             {KIDS_POINTS.map((p) => (
@@ -197,7 +198,7 @@ export function KidsSection() {
             initial={{ rotate: -6, opacity: 0, y: 40 }}
             whileInView={{ rotate: -2, opacity: 1, y: 0 }}
             whileHover={{ rotate: 0, scale: 1.02 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={IN_VIEW}
             transition={{ type: "spring", stiffness: 90, damping: 16 }}
             className="relative aspect-[4/3.6] overflow-hidden rounded-[32px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:rounded-[40px]"
           >
@@ -206,7 +207,7 @@ export function KidsSection() {
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
+            viewport={IN_VIEW}
             transition={{ delay: 0.5, duration: 0.7, ease: EASE }}
             className="absolute -bottom-6 -left-2 md:-left-8"
           >
@@ -227,7 +228,7 @@ export function KidsSection() {
             aria-hidden
             initial={{ scale: 0, rotate: -40 }}
             whileInView={{ scale: 1, rotate: 0 }}
-            viewport={{ once: true }}
+            viewport={IN_VIEW}
             transition={{ delay: 0.7, type: "spring", stiffness: 160, damping: 12 }}
             className="absolute -right-3 -top-4 grid h-16 w-16 place-items-center rounded-full bg-gold text-white shadow-xl md:-right-6 md:h-20 md:w-20"
           >
@@ -274,7 +275,7 @@ export function ProcessSteps() {
               <motion.span
                 initial={{ scale: 0.6, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}
-                viewport={{ once: true, amount: 0.8 }}
+                viewport={IN_VIEW}
                 transition={{ type: "spring", stiffness: 200, damping: 14, delay: i * 0.12 }}
                 className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border border-white/25 bg-[#8a3410] font-serif text-xl text-peach shadow-[0_0_0_6px_rgba(124,45,11,0.9)] transition-transform duration-500 hover:scale-110"
               >

@@ -3,6 +3,7 @@ import type { Prisma } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import { TEAM } from "@/lib/data";
 import type { PostSummary } from "@/lib/blog-types";
+import { toList } from "@/lib/cms/lists";
 
 /* Read-only queries for the public site. A post is live when it is
    PUBLISHED or SCHEDULED and its publishAt time has passed — so
@@ -90,12 +91,12 @@ export async function listLivePosts({
         ...(q
           ? {
               OR: [
-                { title: { contains: q, mode: "insensitive" } },
-                { excerpt: { contains: q, mode: "insensitive" } },
-                { content: { contains: q, mode: "insensitive" } },
+                { title: { contains: q } },
+                { excerpt: { contains: q } },
+                { content: { contains: q } },
                 {
                   tags: {
-                    some: { name: { contains: q, mode: "insensitive" } },
+                    some: { name: { contains: q } },
                   },
                 },
               ],
@@ -151,10 +152,16 @@ export async function categoriesWithPosts() {
 }
 
 export async function getLivePost(slug: string) {
-  return db.post.findFirst({
+  const post = await db.post.findFirst({
     where: { slug, ...liveWhere() },
     include: { category: true, tags: true },
   });
+  return post ? withLists(post) : null;
+}
+
+/** Turn the JSON-text list columns into real arrays. */
+export function withLists<T extends { relatedServices: string; seoKeywords: string }>(post: T) {
+  return { ...post, relatedServices: toList(post.relatedServices), seoKeywords: toList(post.seoKeywords) };
 }
 
 export type FullPost = NonNullable<Awaited<ReturnType<typeof getLivePost>>>;

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { BlogList } from "@/components/blog";
 import { CTABanner } from "@/components/sections";
-import { PageHero } from "@/components/site";
 import { SITE } from "@/lib/data";
 import { categoriesWithPosts, listLivePosts } from "@/lib/cms/public";
 
@@ -48,12 +47,8 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <PageHero
-        eyebrow="SmileNest blog"
-        crumb="Blog"
-        title={<>Healthy smiles, <em className="text-brand-dark">explained simply</em></>}
-        sub="Practical dental advice from our specialists — what treatments involve, how to prevent problems, and how to care for your family's teeth at home."
-      />
+      {/* Visible hero removed; keep one page heading for search engines and screen readers. */}
+      <h1 className="sr-only">SmileNest blog — dental health tips from Whitefield dentists</h1>
       <BlogList
         posts={posts}
         categories={categories.map((c) => ({ name: c.name, slug: c.slug, count: c._count.posts }))}

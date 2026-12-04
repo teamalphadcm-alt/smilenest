@@ -57,6 +57,7 @@ export function RichEditor({ value, onChange, invalid }: { value: string; onChan
       attributes: {
         class: "post-content min-h-[420px] px-5 py-5 outline-none md:px-8 md:py-7",
         "aria-label": "Article content",
+        id: "editor-content",
       },
     },
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML()),

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listHas } from "@/lib/cms/lists";
 import { notFound } from "next/navigation";
 import { ServiceDetail } from "@/components/services";
 import { SERVICES, SITE, getService } from "@/lib/data";
@@ -60,7 +61,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <ServiceDetail slug={s.slug} posts={await latestPosts(2, { relatedServices: { has: s.slug } })} />
+      <ServiceDetail slug={s.slug} posts={await latestPosts(2, { relatedServices: listHas(s.slug) })} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

@@ -78,6 +78,14 @@ export const taxonomyInput = z.object({
   description: z.string().trim().max(300).optional(),
 });
 
+export const setupInput = z
+  .object({
+    email: z.email("Enter a valid email").trim().toLowerCase().max(200),
+    password: z.string().min(10, "Use at least 10 characters").max(200),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: "The two passwords don't match", path: ["confirm"] });
+
 export const loginInput = z.object({
   email: z.email("Enter a valid email").trim().toLowerCase().max(200),
   password: z.string().min(1, "Enter your password").max(200),

@@ -8,3 +8,6 @@ next-env.d.ts
 
 # Prisma generated client
 /lib/generated/
+
+# CMS data: SQLite database + uploaded images (back this folder up)
+/data/

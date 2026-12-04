@@ -172,7 +172,7 @@ export function EnquiryPopup() {
           transition={{ type: "spring", stiffness: 200, damping: 18 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.96 }}
-          className="fixed bottom-5 left-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand-dark px-5 text-sm font-semibold text-white shadow-[0_15px_35px_-10px_rgba(181,77,22,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="fixed bottom-5 left-5 z-40 inline-flex h-14 items-center gap-2 rounded-full bg-brand-dark px-5 text-sm font-semibold text-white shadow-[0_15px_35px_-10px_rgba(124,45,11,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           aria-haspopup="dialog"
         >
           <CalendarCheck className="h-5 w-5" />

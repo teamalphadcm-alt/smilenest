@@ -1,5 +1,6 @@
 "use server";
 
+import { fromList } from "@/lib/cms/lists";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/lib/generated/prisma/client";
@@ -63,10 +64,10 @@ export async function savePost(id: string | null, raw: unknown): Promise<SaveRes
     readMins: readingMinutes(content),
     authorName: p.authorName,
     featured: p.featured,
-    relatedServices: p.relatedServices,
+    relatedServices: fromList(p.relatedServices),
     seoTitle: p.seoTitle ?? null,
     seoDescription: p.seoDescription ?? null,
-    seoKeywords: p.seoKeywords,
+    seoKeywords: fromList(p.seoKeywords),
     canonicalUrl: p.canonicalUrl ?? null,
     ogImage: p.ogImage ?? null,
     noindex: p.noindex,

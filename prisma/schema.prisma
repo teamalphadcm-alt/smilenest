@@ -1,4 +1,4 @@
-// SmileNest blog CMS — database schema.
+// SmileNest blog CMS — database schema (SQLite: one file, no server).
 // After changing this file run:  npx prisma migrate dev --name <what-changed>
 
 generator client {
@@ -7,7 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 enum Role {
@@ -83,12 +83,12 @@ model Post {
   readMins        Int        @default(1)
   authorName      String // matches a doctor in lib/data.ts TEAM
   featured        Boolean    @default(false)
-  relatedServices String[] // service slugs from lib/data.ts
+  relatedServices String     @default("[]") // JSON list of service slugs from lib/data.ts
 
   // SEO
   seoTitle       String?
   seoDescription String?
-  seoKeywords    String[]
+  seoKeywords    String  @default("[]") // JSON list
   canonicalUrl   String?
   ogImage        String?
   noindex        Boolean @default(false)

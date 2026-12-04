@@ -16,12 +16,6 @@
   --color-muted: #6c4733; /* secondary text */
   --color-gold: #f4a62a; /* stars */
 
-  /* New palette (being rolled out section by section) */
-  --color-navy: #132e66; /* headings and body text */
-  --color-navy-soft: #4b5b80; /* secondary text on light backgrounds */
-  --color-amber: #ea982b; /* accent — highlights, progress, icons */
-  --color-mist: #dfe1e5; /* light section background */
-
   --font-serif: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
 

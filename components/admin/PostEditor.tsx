@@ -71,6 +71,14 @@ export function PostEditor({
   const set = useCallback(<K extends keyof EditorPost>(key: K, value: EditorPost[K]) => {
     setPost((p) => ({ ...p, [key]: value }));
     setDirty(true);
+    // Clear a field's error as soon as it's edited (the slug follows the title).
+    setErrors((e) => {
+      if (!(key in e) && !(key === "title" && "slug" in e)) return e;
+      const next = { ...e };
+      delete next[key as string];
+      if (key === "title") delete next.slug;
+      return next;
+    });
   }, []);
 
   // Warn before leaving with unsaved changes.
@@ -106,7 +114,9 @@ export function PostEditor({
       const res = await savePost(post.id, payload);
       if (!res.ok) {
         setErrors(res.errors);
-        setMessage({ kind: "error", text: res.message ?? Object.values(res.errors)[0] ?? "Couldn't save." });
+        setMessage({ kind: "error", text: res.message ?? "Some fields need attention — see the list at the top." });
+        // Bring the list of problems into view.
+        requestAnimationFrame(() => document.getElementById("editor-errors")?.scrollIntoView({ behavior: "smooth", block: "center" }));
         return;
       }
       setErrors({});
@@ -138,6 +148,28 @@ export function PostEditor({
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       {/* ---------- Main column ---------- */}
       <div className="min-w-0 space-y-5">
+        {Object.keys(errors).length > 0 && (
+          <div id="editor-errors" role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p className="font-semibold">Couldn&apos;t save yet. Please fix {Object.keys(errors).length === 1 ? "this" : "these"}:</p>
+            <ul className="mt-2 space-y-1">
+              {Object.entries(errors).map(([field, msg]) => (
+                <li key={field}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById(FIELD_TARGET[field] ?? field) ?? document.querySelector<HTMLElement>(`[aria-label="${FIELD_TARGET[field]}"]`);
+                      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      el?.focus({ preventScroll: true });
+                    }}
+                    className="text-left underline decoration-red-300 underline-offset-2 hover:decoration-red-700"
+                  >
+                    <strong>{FIELD_LABEL[field] ?? field}:</strong> {msg}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div>
           <label className="sr-only" htmlFor="title">Title</label>
           <input
@@ -160,6 +192,7 @@ export function PostEditor({
                 setSlugTouched(true);
                 set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
               }}
+              id="slug"
               aria-label="URL slug"
               className={`min-w-[12rem] flex-1 rounded-lg border border-transparent bg-transparent px-1.5 py-0.5 font-medium text-ink hover:border-ink/15 focus:border-brand focus:outline-none ${errors.slug ? "border-red-400" : ""}`}
             />
@@ -386,6 +419,27 @@ function ImageField({ value, alt, onOpen, onClear, small }: { value: string; alt
     </div>
   );
 }
+
+/* Names and on-page targets for the error summary. */
+const FIELD_LABEL: Record<string, string> = {
+  title: "Title",
+  slug: "URL",
+  excerpt: "Summary",
+  content: "Article text",
+  publishAt: "Publish date",
+  coverImage: "Cover image",
+  coverAlt: "Cover alt text",
+  authorName: "Author",
+  categoryId: "Category",
+  tags: "Tags",
+  relatedServices: "Related treatments",
+  seoTitle: "SEO title",
+  seoDescription: "Meta description",
+  seoKeywords: "Keywords",
+  canonicalUrl: "Canonical URL",
+  ogImage: "Social share image",
+};
+const FIELD_TARGET: Record<string, string> = { content: "editor-content" };
 
 const FieldError = ({ msg }: { msg?: string }) => (msg ? <p className="mt-1 text-sm text-red-600">{msg}</p> : null);
 const Counter = ({ n, max }: { n: number; max: number }) => (

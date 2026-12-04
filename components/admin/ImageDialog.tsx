@@ -6,7 +6,7 @@ import { ACCEPT, MAX_UPLOAD_MB, uploadImage } from "@/components/admin/upload";
 
 export type PickedImage = { src: string; alt: string; caption: string };
 
-/* Modal to add an image: upload a file (to Cloudinary via our API) or
+/* Modal to add an image: upload a file (saved on this server via our API) or
    paste an https link. Asks for alt text, and optionally a caption. */
 export function ImageDialog({
   open,

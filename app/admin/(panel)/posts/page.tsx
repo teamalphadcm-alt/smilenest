@@ -40,9 +40,9 @@ export default async function PostsPage({ searchParams }: { searchParams: Promis
     ...(q
       ? {
           OR: [
-            { title: { contains: q, mode: "insensitive" } },
-            { slug: { contains: q, mode: "insensitive" } },
-            { excerpt: { contains: q, mode: "insensitive" } },
+            { title: { contains: q } },
+            { slug: { contains: q } },
+            { excerpt: { contains: q } },
           ],
         }
       : {}),

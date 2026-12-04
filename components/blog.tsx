@@ -229,7 +229,7 @@ export function BlogList({
   const chips = [{ name: "All", slug: "", count: 0 }, ...categories];
 
   return (
-    <section className="px-4 pb-16 md:px-8 md:pb-24" id="articles">
+    <section className="px-4 pb-16 pt-28 md:px-8 md:pb-24 md:pt-36" id="articles">
       <div className="mx-auto max-w-7xl">
         <Reveal>
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
