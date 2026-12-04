@@ -1,16 +1,12 @@
 /* =====================================================================
-   SMILENEST — BLOG ARTICLES
-   Each post gets its own page at /blog/<slug> automatically.
-
-   To add a post: copy one object below, change the slug, text and date,
-   and put a cover photo at /public/images/blog/<slug>.jpg (1200×800).
-
-   Body blocks:
-     { type: "p",  text: "..." }            paragraph (**bold** allowed)
-     { type: "h2", text: "..." }            sub-heading
-     { type: "ul", items: ["...", "..."] }  bullet list
-     { type: "tip", text: "..." }           highlighted tip box
+   SMILENEST — ORIGINAL BLOG ARTICLES (seed data only)
+   The live blog is now managed in the admin at /admin and stored in the
+   database. This file is only used once, by `npm run db:seed`, to copy
+   these first six articles into a new database. Editing it does NOT
+   change the website — edit posts in the admin instead.
    ===================================================================== */
+
+import type { PostSummary } from "@/lib/blog-types";
 
 export type BlogBlock =
   | { type: "p"; text: string }
@@ -271,5 +267,17 @@ export const getPost = (slug: string) => POSTS.find((p) => p.slug === slug);
 /** Posts newest first */
 export const SORTED_POSTS = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
-export const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+export { formatDate } from "@/lib/blog-types";
+
+/** Card-ready summary of a static post. */
+export const toSummary = (p: BlogPost): PostSummary => ({
+  slug: p.slug,
+  title: p.title,
+  excerpt: p.excerpt,
+  category: p.category,
+  image: p.image,
+  imageAlt: p.title,
+  date: p.date,
+  readMins: p.readMins,
+  author: p.author,
+});

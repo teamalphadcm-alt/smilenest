@@ -1,0 +1,120 @@
+// SmileNest blog CMS — database schema.
+// After changing this file run:  npx prisma migrate dev --name <what-changed>
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         Role      @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  posts        Post[]
+  media        Media[]
+}
+
+// Server-side sessions. `id` is the SHA-256 of the cookie token, so a
+// leaked database row can't be replayed as a cookie.
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+
+  @@index([userId])
+}
+
+// Failed-login throttling (per email and per IP).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  posts       Post[]
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  name  String @unique
+  slug  String @unique
+  posts Post[]
+}
+
+model Post {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  title           String
+  excerpt         String
+  content         String // sanitised HTML from the editor
+  coverImage      String?
+  coverAlt        String?
+  status          PostStatus @default(DRAFT)
+  // PUBLISHED: the publication date. SCHEDULED: when it goes live.
+  publishAt       DateTime?
+  readMins        Int        @default(1)
+  authorName      String // matches a doctor in lib/data.ts TEAM
+  featured        Boolean    @default(false)
+  relatedServices String[] // service slugs from lib/data.ts
+
+  // SEO
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String[]
+  canonicalUrl   String?
+  ogImage        String?
+  noindex        Boolean @default(false)
+
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags        Tag[]
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishAt])
+  @@index([categoryId])
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  url          String
+  publicId     String   @unique
+  width        Int?
+  height       Int?
+  bytes        Int
+  format       String
+  alt          String?
+  createdAt    DateTime @default(now())
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+}

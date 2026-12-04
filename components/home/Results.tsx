@@ -16,6 +16,7 @@ import {
   type Transition,
 } from "framer-motion";
 import Image from "next/image";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { EASE, SmartImage } from "@/components/site";
 import { GALLERY, type GalleryCard } from "@/lib/data";
@@ -111,11 +112,11 @@ function GalleryCardItem({
 
   const shadow = isHovered
     ? card.glow
-      ? "shadow-[0_0_90px_rgba(245,196,140,0.75),0_50px_90px_-20px_rgba(0,0,0,0.5)]"
-      : "shadow-[0_50px_90px_-20px_rgba(0,0,0,0.5)]"
+      ? "shadow-[0_0_90px_rgba(234,152,43,0.6),0_50px_90px_-20px_rgba(19,46,102,0.45)]"
+      : "shadow-[0_50px_90px_-20px_rgba(19,46,102,0.45)]"
     : card.glow
-      ? "shadow-[0_0_80px_rgba(245,196,140,0.6),0_30px_60px_-20px_rgba(0,0,0,0.35)]"
-      : "shadow-[0_30px_60px_-20px_rgba(0,0,0,0.35)]";
+      ? "shadow-[0_0_80px_rgba(234,152,43,0.45),0_30px_60px_-20px_rgba(19,46,102,0.35)]"
+      : "shadow-[0_30px_60px_-20px_rgba(19,46,102,0.35)]";
 
   return (
     <motion.div
@@ -143,70 +144,205 @@ function GalleryCardItem({
 }
 
 /* ---------------------------------------------------------------------
-   Mobile carousel — one full photo per slide, swipe or tap the dots
+   Mobile deck — photos stacked like a hand of cards. The front card can
+   be swiped away (left = next, right = previous); the deck also deals the
+   next card on its own every few seconds while on screen. A swipe or tap
+   pauses autoplay briefly. No autoplay for reduced-motion users.
    --------------------------------------------------------------------- */
 
-function MobileCarousel({ cards }: { cards: GalleryCard[] }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
+const AUTOPLAY_MS = 4000;
+const RESUME_AFTER_MS = 6000;
 
-  const onScroll = () => {
-    const el = trackRef.current;
-    if (!el) return;
-    setActive(Math.round(el.scrollLeft / el.clientWidth));
-  };
-  const goTo = (i: number) => {
-    const el = trackRef.current;
-    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
-  };
+/** Where a card sits in the deck: 0 = front, 1–2 peek out behind. */
+function deckTarget(pos: number, n: number): TargetAndTransition {
+  if (pos === 0) return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
+  if (pos === 1) return { x: 26, y: 12, scale: 0.92, rotate: 5, opacity: 1 };
+  if (pos === 2) return { x: -26, y: 22, scale: 0.85, rotate: -6, opacity: 1 };
+  // The card that was just dealt off (and the one waiting to come back).
+  if (pos === n - 1 && n > 3) return { x: -380, y: 30, scale: 0.95, rotate: -18, opacity: 0 };
+  return { x: 0, y: 30, scale: 0.78, rotate: 0, opacity: 0 };
+}
+
+function MobileDeck({ cards }: { cards: GalleryCard[] }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const reduce = !!useReducedMotion();
+  const onScreen = useInView(wrapRef, { amount: 0.4 });
+  const dealt = useInView(wrapRef, { once: true, amount: 0.3 });
+  const [settled, setSettled] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [heldUntil, setHeldUntil] = useState(0);
+  const n = cards.length;
+  const autoplay = !reduce && onScreen && n > 1;
+  const held = heldUntil > Date.now();
+
+  const go = (step: number) => setIndex((i) => (i + step + n) % n);
+  const hold = () => setHeldUntil(Date.now() + RESUME_AFTER_MS);
+
+  // After the opening deal, cards move without stagger delays.
+  useEffect(() => {
+    if (!dealt) return;
+    const id = setTimeout(() => setSettled(true), 1200);
+    return () => clearTimeout(id);
+  }, [dealt]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const wait = held ? heldUntil - Date.now() : AUTOPLAY_MS;
+    const id = setTimeout(() => {
+      if (document.hidden) return setHeldUntil(Date.now() + AUTOPLAY_MS);
+      setIndex((i) => (i + 1) % n);
+    }, wait);
+    return () => clearTimeout(id);
+  }, [autoplay, index, held, heldUntil, n]);
+
+  const pad = (v: number) => String(v).padStart(2, "0");
 
   return (
-    <motion.div
-      className="mt-8 lg:hidden"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.8, ease: EASE }}
-    >
-      <div
-        ref={trackRef}
-        onScroll={onScroll}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
-        aria-roledescription="carousel"
-        aria-label="Smile results"
-      >
-        {cards.map((card, i) => (
-          <div
-            key={card.src + i}
-            className="flex w-full shrink-0 snap-center justify-center px-6 py-4"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${cards.length}`}
-          >
-            <div
-              className={`img-fallback relative aspect-[3/4] w-[min(78vw,360px)] overflow-hidden rounded-[24px] transition-all duration-500 ${
-                active === i ? "scale-100 shadow-[0_30px_60px_-20px_rgba(124,45,11,0.45)]" : "scale-95 opacity-70"
-              }`}
-            >
-              <Image src={card.src} alt={card.alt} fill sizes="(min-width:640px) 360px, 78vw" priority={i === 0} className="object-cover" />
-            </div>
-          </div>
-        ))}
+    <div ref={wrapRef} className="mt-10 px-6 lg:hidden">
+      {/* Deck */}
+      <div className="relative mx-auto w-[min(70vw,300px)]">
+        {/* soft backdrop shapes */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={dealt ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 1, ease: EASE }}
+          className="absolute -inset-x-10 top-[12%] bottom-[8%] rounded-[48px] bg-navy/[0.07]"
+        />
+        <div aria-hidden className="pointer-events-none absolute -right-8 -top-6 h-24 w-24 rounded-full border-2 border-dashed border-amber/60 animate-spin-slow" />
+
+        <div
+          className="relative aspect-[3/4]"
+          aria-roledescription="carousel"
+          aria-label="Smile results"
+        >
+          {cards.map((card, i) => {
+            const pos = (i - index + n) % n;
+            const front = pos === 0;
+            const target = dealt
+              ? deckTarget(pos, n)
+              : { x: 0, y: 80, scale: 0.9, rotate: 0, opacity: 0 };
+            return (
+              <motion.div
+                key={card.src + i}
+                initial={false}
+                animate={target}
+                transition={
+                  reduce
+                    ? { duration: 0.3 }
+                    : {
+                        type: "spring",
+                        stiffness: 170,
+                        damping: 22,
+                        delay: settled ? 0 : 0.15 + (2 - Math.min(pos, 2)) * 0.15,
+                        opacity: { duration: 0.35, delay: settled ? 0 : 0.15 + (2 - Math.min(pos, 2)) * 0.15 },
+                      }
+                }
+                drag={front && n > 1 ? "x" : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.75}
+                onDragStart={hold}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -70 || info.velocity.x < -450) go(1);
+                  else if (info.offset.x > 70 || info.velocity.x > 450) go(-1);
+                }}
+                style={{ zIndex: front ? 30 : pos === 1 ? 20 : pos === 2 ? 10 : 0 }}
+                aria-hidden={!front}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${n}`}
+                className={`img-fallback absolute inset-0 overflow-hidden rounded-[28px] bg-white ring-4 ring-white ${
+                  front
+                    ? "cursor-grab touch-pan-y shadow-[0_34px_60px_-24px_rgba(19,46,102,0.55)] active:cursor-grabbing"
+                    : "shadow-[0_18px_40px_-24px_rgba(19,46,102,0.45)]"
+                }`}
+              >
+                <Image
+                  src={card.src}
+                  alt={card.alt}
+                  fill
+                  draggable={false}
+                  sizes="(min-width:640px) 300px, 70vw"
+                  loading={i === 0 ? "eager" : undefined}
+                  className="pointer-events-none select-none object-cover"
+                />
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-2">
-        {cards.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => goTo(i)}
-            aria-label={`Show photo ${i + 1}`}
-            aria-current={active === i}
-            className={`h-2.5 rounded-full transition-all duration-500 ${active === i ? "w-8 bg-brand-dark" : "w-2.5 bg-brand-dark/25"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-3 text-center text-xs text-muted">Swipe to see more</p>
-    </motion.div>
+      {/* Controls — centred so the floating contact buttons never cover them */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={dealt ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
+        className="mx-auto mt-10 max-w-[260px]"
+      >
+        <div className="flex gap-1.5">
+          {cards.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => {
+                hold();
+                setIndex(i);
+              }}
+              aria-label={`Show photo ${i + 1}`}
+              aria-current={index === i}
+              className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-navy/15"
+            >
+              {i < index && <span className="absolute inset-0 rounded-full bg-navy/40" />}
+              {i === index && (
+                <motion.span
+                  key={`${index}-${autoplay && !held}`}
+                  className="absolute inset-y-0 left-0 rounded-full bg-amber"
+                  initial={{ width: autoplay && !held ? "0%" : "100%" }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: autoplay && !held ? AUTOPLAY_MS / 1000 : 0, ease: "linear" }}
+                />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 flex items-center justify-between">
+          {[
+            { step: -1, label: "Previous photo", Icon: ArrowLeft },
+            { step: 1, label: "Next photo", Icon: ArrowRight },
+          ].map(({ step, label, Icon }) => (
+            <motion.button
+              key={step}
+              type="button"
+              whileTap={{ scale: 0.88 }}
+              onClick={() => {
+                hold();
+                go(step);
+              }}
+              aria-label={label}
+              style={{ order: step === 1 ? 3 : 1 }}
+              className={`grid h-11 w-11 place-items-center rounded-full ${
+                step === 1 ? "bg-navy text-white shadow-[0_10px_24px_-10px_rgba(19,46,102,0.7)]" : "border border-navy/20 bg-white/70 text-navy"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+            </motion.button>
+          ))}
+          <p className="order-2 font-serif text-navy tabular-nums" aria-live="polite">
+            <motion.span
+              key={index}
+              initial={reduce ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="inline-block text-3xl"
+            >
+              {pad(index + 1)}
+            </motion.span>
+            <span className="text-base text-navy/40"> / {pad(n)}</span>
+          </p>
+        </div>
+      </motion.div>
+      <p className="mt-4 text-center text-xs text-navy-soft">Swipe the photo to see the next smile</p>
+    </div>
   );
 }
 
@@ -231,34 +367,66 @@ export function Results({
   const parallaxX = useTransform(scrollYProgress, [0, 1], [20, -20]); // ~40px drift in total
 
   return (
-    <section ref={sectionRef} id="results" className="relative flex flex-col justify-center overflow-hidden bg-cream pb-16 pt-20 lg:min-h-svh lg:pb-8 lg:pt-24">
-      <div className="mx-auto max-w-3xl px-6 text-center">
+    <section ref={sectionRef} id="results" className="relative flex flex-col justify-center overflow-hidden bg-mist pb-16 pt-16 lg:min-h-svh lg:pb-8 lg:pt-24">
+      {/* faint dot texture */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(19,46,102,0.18)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
+      />
+
+      <div className="relative mx-auto max-w-3xl px-6 text-center">
+        <motion.span
+          initial={{ opacity: 0, y: reduce ? 0 : 14, scale: 0.9 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
+          transition={{ duration: 0.6, ease: EASE }}
+          className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-navy shadow-sm"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+          Real results
+        </motion.span>
         <motion.h2
           initial={{ opacity: 0, y: reduce ? 0 : 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="font-serif text-4xl leading-[1.05] tracking-tight text-ink md:text-5xl"
+          transition={{ duration: 0.8, delay: 0.08, ease: EASE }}
+          className="mt-5 font-serif text-[34px] leading-[1.08] tracking-tight text-navy sm:text-4xl md:text-5xl"
         >
           {titleLead} <br className="hidden sm:block" />
-          {titleTail}
+          <span className="relative inline-block italic">
+            {titleTail}
+            {/* hand-drawn underline */}
+            <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full overflow-visible">
+              <motion.path
+                d="M3 9 C 60 3, 140 3, 200 7 S 280 11, 297 5"
+                fill="none"
+                stroke="var(--color-amber)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                initial={{ pathLength: reduce ? 1 : 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 1.1, delay: 0.5, ease: EASE }}
+              />
+            </svg>
+          </span>
         </motion.h2>
         <motion.p
           initial={{ opacity: 0, y: reduce ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.8, delay: 0.12, ease: EASE }}
-          className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted md:text-lg"
+          transition={{ duration: 0.8, delay: 0.18, ease: EASE }}
+          className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-navy-soft md:text-lg"
         >
           {sub}
         </motion.p>
       </div>
 
       {/* Phones & tablets: swipe through one complete photo at a time */}
-      <MobileCarousel cards={cards} />
+      <MobileDeck cards={cards} />
 
       {/* Laptop & desktop: fanned cards */}
-      <motion.div style={{ x: reduce ? 0 : parallaxX }} className="mt-4 hidden lg:block">
+      <motion.div style={{ x: reduce ? 0 : parallaxX }} className="relative mt-4 hidden lg:block">
         <div
           ref={rowRef}
           onMouseLeave={() => setHovered(null)}

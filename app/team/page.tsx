@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CTABanner, PageHero, TeamGrid, WhyUs } from "@/components/site";
+import { CTABanner, TeamGrid, WhyUs } from "@/components/sections";
+import { PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Our Dentists — Specialist MDS Doctors in Whitefield",

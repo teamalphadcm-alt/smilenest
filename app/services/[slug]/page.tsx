@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceDetail } from "@/components/services";
 import { SERVICES, SITE, getService } from "@/lib/data";
+import { latestPosts } from "@/lib/cms/public";
 
 /* One page per entry in SERVICES (lib/data.ts) — add a service there and
    its page is created automatically. */
 
 export const dynamicParams = false;
+// Related articles come from the blog database; refresh at most every minute.
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return SERVICES.map((s) => ({ slug: s.slug }));
@@ -57,7 +60,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <ServiceDetail slug={s.slug} />
+      <ServiceDetail slug={s.slug} posts={await latestPosts(2, { relatedServices: { has: s.slug } })} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

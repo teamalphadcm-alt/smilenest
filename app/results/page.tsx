@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Results } from "@/components/home/Results";
-import { CTABanner, PageHero, PhotoGrid } from "@/components/site";
+import { CTABanner, PhotoGrid } from "@/components/sections";
+import { PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Results & Gallery",

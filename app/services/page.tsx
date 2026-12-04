@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ServiceIndex, ServicesGrid } from "@/components/services";
-import { CTABanner, PageHero, ProcessSteps } from "@/components/site";
+import { CTABanner, ProcessSteps } from "@/components/sections";
+import { PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Dental Services in Whitefield, Bengaluru",
@@ -18,7 +19,17 @@ export default function ServicesPage() {
         title={<>Complete dental care for <em className="text-brand-dark">your whole family</em></>}
         sub="From preventive check-ups to dental implants, laser dentistry and full mouth rehabilitation — specialist care with a gentle, patient-first approach, all under one roof in Whitefield."
       />
-      <ServicesGrid withHeading={false} />
+      <ServicesGrid
+        heading={{
+          eyebrow: "Most requested",
+          title: (
+            <>
+              Treatments families <em className="text-brand-dark">ask us about most</em>
+            </>
+          ),
+          sub: "Hover or tap a treatment to see it — every one starts with a gentle consultation.",
+        }}
+      />
       <ServiceIndex />
       <ProcessSteps />
       <div className="pt-20" />

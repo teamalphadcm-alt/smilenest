@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Button, CTABanner, PageHero, TestimonialGrid } from "@/components/site";
+import { CTABanner, TestimonialGrid } from "@/components/sections";
+import { Button, PageHero } from "@/components/site";
 import { SITE } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function TestimonialsPage() {
         sub="We ask every patient for honest feedback — it's how we keep getting better."
       />
       <TestimonialGrid />
-      <div className="flex justify-center pb-24">
+      <div className="flex justify-center px-5 pb-16 md:pb-24">
         <Button href={SITE.reviewLink} external variant="outline">Read all reviews on Google</Button>
       </div>
       <CTABanner />

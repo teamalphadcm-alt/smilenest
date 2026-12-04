@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CTABanner, FAQAccordion, PageHero } from "@/components/site";
+import { CTABanner, FAQAccordion, FAQTopics } from "@/components/sections";
+import { PageHero } from "@/components/site";
 import { FAQS, SERVICES } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -19,6 +20,8 @@ const faqLd = {
   })),
 };
 
+const groups = [{ id: "general", title: "General", items: FAQS }, ...SERVICES.map((t) => ({ id: t.slug, title: t.name, items: t.faqs }))];
+
 export default function FAQPage() {
   return (
     <>
@@ -28,11 +31,15 @@ export default function FAQPage() {
         title={<>Questions? <em className="text-brand-dark">We&apos;ve got answers</em></>}
         sub="Everything you might want to know before your visit. Can't find it here? Just call or WhatsApp us."
       />
-      <section className="space-y-16 px-5 pb-24 md:px-8">
-        <FAQAccordion title="General" />
-        {SERVICES.map((t) => (
-          <FAQAccordion key={t.slug} items={t.faqs} title={t.name} />
-        ))}
+      <section className="px-4 pb-16 md:px-8 md:pb-24">
+        <div className="mx-auto max-w-4xl">
+          <FAQTopics groups={groups.map(({ id, title }) => ({ id, title }))} />
+          <div className="mt-8 space-y-14 md:mt-12 md:space-y-20">
+            {groups.map((g) => (
+              <FAQAccordion key={g.id} id={g.id} items={g.items} title={g.title} />
+            ))}
+          </div>
+        </div>
       </section>
       <CTABanner title="Still have a question?" sub="Our front desk is happy to help — call, WhatsApp or drop in." />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />

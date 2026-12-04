@@ -1,0 +1,359 @@
+"use client";
+
+/* =====================================================================
+   MOTION PRIMITIVES
+   Small, reusable animation building blocks used across the site.
+   Every one of them:
+     • animates only transform / opacity / clip-path (cheap on mobile),
+     • plays once when it scrolls into view,
+     • shows content immediately for people who prefer reduced motion.
+   ===================================================================== */
+
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type Variants,
+} from "framer-motion";
+import {
+  Children,
+  cloneElement,
+  createElement,
+  isValidElement,
+  useRef,
+  type ElementType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+
+export const EASE = [0.22, 1, 0.36, 1] as const;
+
+/* How much of an element must be visible before it animates. */
+const VIEWPORT = { once: true, amount: 0.2 } as const;
+
+/* ---------------------------------------------------------------------
+   Reveal — fade in from a direction (or scale / blur).
+   --------------------------------------------------------------------- */
+
+export type RevealFrom = "up" | "down" | "left" | "right" | "scale" | "blur" | "none";
+
+function hiddenState(from: RevealFrom, distance: number) {
+  switch (from) {
+    case "up":
+      return { opacity: 0, y: distance };
+    case "down":
+      return { opacity: 0, y: -distance };
+    case "left":
+      return { opacity: 0, x: -distance };
+    case "right":
+      return { opacity: 0, x: distance };
+    case "scale":
+      return { opacity: 0, scale: 0.92 };
+    case "blur":
+      return { opacity: 0, filter: "blur(10px)", y: distance / 2 };
+    default:
+      return { opacity: 0 };
+  }
+}
+
+export function Reveal({
+  children,
+  delay = 0,
+  className = "",
+  y = 28,
+  from = "up",
+  duration = 0.8,
+  as = "div",
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+  /** Travel distance in px. */
+  y?: number;
+  from?: RevealFrom;
+  duration?: number;
+  as?: "div" | "li" | "span" | "section" | "article";
+}) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  return (
+    <Tag
+      className={className}
+      initial={reduce ? { opacity: 0 } : hiddenState(from, y)}
+      whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)" }}
+      viewport={VIEWPORT}
+      transition={{ duration: reduce ? 0.3 : duration, delay: reduce ? 0 : delay, ease: EASE }}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   Stagger — children animate one after another.
+   Use <Stagger> as the list and <StaggerItem> for each child.
+   --------------------------------------------------------------------- */
+
+const staggerParent = (gap: number, delay: number): Variants => ({
+  hidden: {},
+  show: { transition: { staggerChildren: gap, delayChildren: delay } },
+});
+
+export function Stagger({
+  children,
+  className = "",
+  gap = 0.08,
+  delay = 0,
+  as = "div",
+  amount = 0.15,
+}: {
+  children: ReactNode;
+  className?: string;
+  gap?: number;
+  delay?: number;
+  as?: "div" | "ul" | "ol";
+  amount?: number;
+}) {
+  const Tag = motion[as];
+  return (
+    <Tag
+      className={className}
+      variants={staggerParent(gap, delay)}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, amount }}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+export function StaggerItem({
+  children,
+  className = "",
+  from = "up",
+  y = 30,
+  as = "div",
+}: {
+  children: ReactNode;
+  className?: string;
+  from?: RevealFrom;
+  y?: number;
+  as?: "div" | "li" | "article";
+}) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  const variants: Variants = {
+    hidden: reduce ? { opacity: 0 } : hiddenState(from, y),
+    show: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      filter: "blur(0px)",
+      transition: { duration: reduce ? 0.3 : 0.75, ease: EASE },
+    },
+  };
+  return (
+    <Tag className={className} variants={variants}>
+      {children}
+    </Tag>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   WordReveal — text rises word by word from behind a mask.
+   Accepts plain text or JSX (e.g. a title with an <em>); words inside
+   nested elements animate too.
+   --------------------------------------------------------------------- */
+
+const LAZY = Symbol.for("react.lazy");
+
+function splitWords(node: ReactNode, key = "w"): ReactNode {
+  if (typeof node === "string") {
+    return node.split(/(\s+)/).map((part, i) =>
+      /^\s+$/.test(part) || part === "" ? (
+        part
+      ) : (
+        <span key={`${key}-${i}`} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+          <motion.span className="inline-block will-change-transform" variants={wordVariant}>
+            {part}
+          </motion.span>
+        </span>
+      ),
+    );
+  }
+  if (Array.isArray(node)) return node.map((n, i) => splitWords(n, `${key}-${i}`));
+  /* JSX passed down from a server component can arrive wrapped in a lazy
+     reference. Unwrap it so its words animate too; if it isn't ready,
+     leave it as plain (visible) content. */
+  if (node && typeof node === "object" && (node as { $$typeof?: symbol }).$$typeof === LAZY) {
+    const lazy = node as unknown as { _init: (p: unknown) => ReactNode; _payload: unknown };
+    try {
+      return splitWords(lazy._init(lazy._payload), key);
+    } catch {
+      return node;
+    }
+  }
+  if (isValidElement(node)) {
+    const el = node as ReactElement<{ children?: ReactNode; className?: string }>;
+    if (el.props.children === undefined) return el;
+    const kids = Children.toArray(el.props.children).map((c, i) => splitWords(c, `${key}-${i}`));
+    /* Rebuild plain tags (<em>, <strong>…) as fresh client elements.
+       Elements that arrive from a server component don't reliably pass
+       animation variants through when cloned. */
+    if (typeof el.type === "string") return createElement(el.type, { key, className: el.props.className }, kids);
+    return cloneElement(el, { key }, kids);
+  }
+  return node;
+}
+
+const wordVariant: Variants = {
+  hidden: { y: "110%" },
+  show: { y: "0%", transition: { duration: 0.85, ease: EASE } },
+};
+
+export function WordReveal({
+  children,
+  as = "h2",
+  className = "",
+  delay = 0,
+  gap = 0.05,
+  animateOnMount = false,
+}: {
+  children: ReactNode;
+  as?: "h1" | "h2" | "h3" | "p" | "span";
+  className?: string;
+  delay?: number;
+  gap?: number;
+  /** Play straight away (for above-the-fold headings) instead of on scroll. */
+  animateOnMount?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  const Tag = motion[as];
+  if (reduce) {
+    const Plain = as as ElementType;
+    return <Plain className={className}>{children}</Plain>;
+  }
+  const trigger = animateOnMount ? { animate: "show" } : { whileInView: "show", viewport: { once: true, amount: 0.4 } };
+  return (
+    <Tag className={className} initial="hidden" {...trigger} variants={staggerParent(gap, delay)}>
+      {splitWords(children)}
+    </Tag>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   ClipReveal — an image (or any block) uncovered by a moving mask,
+   with a slow zoom-out inside.
+   --------------------------------------------------------------------- */
+
+/* Start and end shapes must have the same form (four insets + round)
+   or the browser can't interpolate between them. */
+const CLIP_START = {
+  up: "inset(100% 0% 0% 0% round 0px)",
+  down: "inset(0% 0% 100% 0% round 0px)",
+  left: "inset(0% 100% 0% 0% round 0px)",
+  right: "inset(0% 0% 0% 100% round 0px)",
+  center: "inset(18% 18% 18% 18% round 40px)",
+} as const;
+
+export function ClipReveal({
+  children,
+  className = "",
+  from = "up",
+  delay = 0,
+  duration = 1.1,
+  zoom = true,
+  onMount = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  from?: keyof typeof CLIP_START;
+  delay?: number;
+  duration?: number;
+  zoom?: boolean;
+  onMount?: boolean;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  /* The outer box is what the viewport observer watches. It must stay
+     unclipped: Chrome reports a fully clipped element as never visible,
+     so watching the clipped layer itself would never trigger. */
+  const clip: Variants = {
+    hidden: { clipPath: CLIP_START[from] },
+    show: { clipPath: "inset(0% 0% 0% 0% round 0px)", transition: { duration, delay, ease: EASE } },
+  };
+  const scale: Variants = {
+    hidden: { scale: 1.18 },
+    show: { scale: 1, transition: { duration: duration + 0.5, delay, ease: EASE } },
+  };
+  const trigger = onMount ? { animate: "show" } : { whileInView: "show", viewport: VIEWPORT };
+  return (
+    <motion.div className={className} initial="hidden" {...trigger}>
+      <motion.div className="relative h-full w-full" variants={clip}>
+        {zoom ? (
+          <motion.div className="absolute inset-0" variants={scale}>
+            {children}
+          </motion.div>
+        ) : (
+          children
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   Parallax — content drifts slower/faster than the page while scrolling.
+   `speed` is the total travel in px across the element's time on screen.
+   --------------------------------------------------------------------- */
+
+export function Parallax({
+  children,
+  className = "",
+  speed = 60,
+}: {
+  children: ReactNode;
+  className?: string;
+  speed?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], [speed / 2, -speed / 2]);
+  return (
+    <motion.div ref={ref} className={className} style={reduce ? undefined : { y }}>
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------------------------------------------------------------------
+   ScrollLine — a line that draws itself as its container scrolls past.
+   Place inside a `relative` parent.
+   --------------------------------------------------------------------- */
+
+export function ScrollLine({
+  axis = "y",
+  className = "",
+}: {
+  axis?: "x" | "y";
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 55%"] });
+  const style = reduce
+    ? undefined
+    : axis === "y"
+      ? { scaleY: scrollYProgress, transformOrigin: "top" }
+      : { scaleX: scrollYProgress, transformOrigin: "left" };
+  return (
+    <div ref={ref} aria-hidden className={`pointer-events-none absolute ${className}`}>
+      <div className="h-full w-full bg-current opacity-20" />
+      <motion.div className="absolute inset-0 bg-current" style={style} />
+    </div>
+  );
+}

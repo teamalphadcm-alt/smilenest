@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AboutStory, CTABanner, PageHero, StatsBand, TeamGrid, WhyUs, SectionHeading } from "@/components/site";
+import { AboutStory, CTABanner, TeamGrid, WhyUs } from "@/components/sections";
+import { PageHero, SectionHeading } from "@/components/site";
 import { IMG } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -19,10 +20,9 @@ export default function AboutPage() {
         image={IMG.clinic}
         imageAlt="Inside SmileNest Dental Clinic, Whitefield"
       />
-      <StatsBand />
       <AboutStory />
       <WhyUs />
-      <section className="px-5 pt-12 md:px-8">
+      <section className="px-5 pt-8 md:px-8 md:pt-12">
         <SectionHeading eyebrow="Our doctors" title={<>The people behind <em className="text-brand-dark">your smile</em></>} />
       </section>
       <TeamGrid />

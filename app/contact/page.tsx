@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ContactSection, PageHero } from "@/components/site";
+import { ContactSection } from "@/components/sections";
+import { PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "Book a Dental Appointment in Whitefield",

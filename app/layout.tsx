@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { EnquiryPopup } from "@/components/EnquiryPopup";
+import { SiteChrome } from "@/components/SiteChrome";
 import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site";
 import { AREAS_SERVED, SERVICES, SITE, TEAM } from "@/lib/data";
 import "./globals.css";
@@ -91,18 +92,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${jakarta.variable}`}>
       <body>
+        {/* If JavaScript is off, show everything instead of leaving animated content hidden. */}
+        <noscript>
+          <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}`}</style>
+        </noscript>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white"
         >
           Skip to content
         </a>
-        <ScrollProgress />
-        <Navbar />
+        <SiteChrome>
+          <ScrollProgress />
+          <Navbar />
+        </SiteChrome>
         <main id="main">{children}</main>
-        <Footer />
-        <WhatsAppFab />
-        <EnquiryPopup />
+        <SiteChrome>
+          <Footer />
+          <WhatsAppFab />
+          <EnquiryPopup />
+        </SiteChrome>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

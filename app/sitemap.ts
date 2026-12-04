@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SERVICES, SITE } from "@/lib/data";
-import { POSTS } from "@/lib/blog";
+import { sitemapPosts } from "@/lib/cms/public";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+// Live posts only — drafts, future scheduled posts and noindex posts are left out.
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const pages: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified: now, changeFrequency: "weekly", priority: 1 },
@@ -20,9 +23,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.85,
   }));
-  const posts = POSTS.map((p) => ({
+  const posts = (await sitemapPosts()).map((p) => ({
     url: `${SITE.url}/blog/${p.slug}`,
-    lastModified: new Date(p.date),
+    lastModified: p.updatedAt,
     changeFrequency: "yearly" as const,
     priority: 0.6,
   }));
