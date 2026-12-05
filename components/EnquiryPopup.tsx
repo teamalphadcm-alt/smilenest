@@ -18,8 +18,9 @@ import { EASE } from "@/components/site";
 import { ENQUIRY, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
 
 /* Timing lives in memory only (no storage), so every page load or refresh
-   starts fresh: the pop-up opens straight away, then again every
-   `reopenEverySeconds` after it is closed. */
+   starts fresh: the pop-up opens `firstOpenAfterSeconds` after the site is
+   opened (moving between pages doesn't restart the countdown), then again
+   every `reopenEverySeconds` after it is closed. */
 
 export function EnquiryPopup() {
   const pathname = usePathname();
@@ -30,6 +31,7 @@ export function EnquiryPopup() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const seen = useRef(false); // has opened during this page load
+  const openedAt = useRef<number | null>(null); // when the site was opened in this tab
   const [enquirySent, setEnquirySent] = useState(false); // stop auto-opening until the next refresh
 
   const hidden = !ENQUIRY.enabled || ENQUIRY.hideOn.includes(pathname);
@@ -47,16 +49,22 @@ export function EnquiryPopup() {
     lastFocus.current?.focus?.();
   }, []);
 
-  // Auto-open: first shortly after the site opens, then again every
+  // Auto-open: first `firstOpenAfterSeconds` after the site opens, then again every
   // `reopenEverySeconds` after it is closed — until an enquiry is sent.
   useEffect(() => {
+    openedAt.current ??= Date.now();
     if (hidden || open || enquirySent) return;
     const first = !seen.current;
     const seconds = first ? ENQUIRY.firstOpenAfterSeconds : ENQUIRY.reopenEverySeconds;
     if (!seconds) return;
-    const id = setTimeout(show, seconds * 1000);
+    let wait = seconds * 1000;
+    if (first) {
+      // Count from when the site was opened, not from the current page.
+      wait = Math.max(0, wait - (Date.now() - (openedAt.current ?? Date.now())));
+    }
+    const id = setTimeout(show, wait);
     return () => clearTimeout(id);
-  }, [hidden, open, enquirySent, pathname, show]);
+  }, [hidden, open, enquirySent, show]);
 
   // Floating button: on the home page it waits until you scroll past the
   // hero, so it never covers the hero's "Book an appointment" button.

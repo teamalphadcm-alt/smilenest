@@ -44,7 +44,7 @@ export const SITE = {
 /* ---------- Enquiry pop-up ---------- */
 export const ENQUIRY = {
   enabled: true,
-  firstOpenAfterSeconds: 1, // opens this soon after every page load or refresh (0 = don't auto-open)
+  firstOpenAfterSeconds: 60, // opens this long after the visitor first opens the site (0 = don't auto-open)
   reopenEverySeconds: 60, // re-opens this long after it is closed (0 = don't re-open). Pauses after an enquiry is sent, until the page is refreshed.
   hideOn: ["/contact"], // pages where the pop-up and button are hidden
   title: "Book your consultation",
