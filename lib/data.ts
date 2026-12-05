@@ -44,8 +44,8 @@ export const SITE = {
 /* ---------- Enquiry pop-up ---------- */
 export const ENQUIRY = {
   enabled: true,
-  firstOpenAfterSeconds: 2, // first pop-up, shortly after the site is opened (0 = don't auto-open)
-  reopenEverySeconds: 40, // re-opens this long after it is closed (0 = don't re-open). Stops once an enquiry is sent.
+  firstOpenAfterSeconds: 1, // opens this soon after every page load or refresh (0 = don't auto-open)
+  reopenEverySeconds: 60, // re-opens this long after it is closed (0 = don't re-open). Pauses after an enquiry is sent, until the page is refreshed.
   hideOn: ["/contact"], // pages where the pop-up and button are hidden
   title: "Book your consultation",
   sub: "Leave your details and our team will call you back to confirm a convenient slot.",
@@ -650,13 +650,46 @@ export const TESTIMONIALS = [
 
 /* ---------- FAQ ---------- */
 export const FAQS = [
-  { q: "What are your clinic hours?", a: "We're open Monday to Sunday, 10:00 AM to 8:00 PM." },
-  { q: "Is SmileNest good for children?", a: "Absolutely! We've created a welcoming, fun environment that makes kids comfortable and excited about dental care." },
-  { q: "Do you offer payment plans?", a: "Yes, we offer flexible payment options for major treatments. Please discuss them with our team during your consultation." },
-  { q: "Do I need an appointment?", a: "Appointments are recommended so we can see you on time. You can book online, call us, or message us on WhatsApp." },
-  { q: "Where is the clinic?", a: "We're on the 2nd Floor of Swathi Sapphire Commercial Complex, Borewell Road, beside Union Bank, at Nallurhalli Circle near Palm Meadows, Whitefield, Bengaluru 560066." },
-  { q: "Which areas do you serve?", a: "Patients visit us from Whitefield, Nallurhalli, Palm Meadows, Brookefield, ITPL, Kundalahalli, Hoodi and Varthur." },
-  { q: "Can the whole family be treated here?", a: "Yes. We care for all ages — children, teens, adults and seniors — and you can book family appointments together." },
+  {
+    q: "Does root canal treatment hurt, and how many visits does it take?",
+    a: "With modern local anaesthesia and rotary instruments, root canal treatment at SmileNest in Whitefield feels much like getting a filling — and it relieves the pain of an infected tooth. Most root canals are completed in one or two visits, followed by a crown to protect the tooth.",
+  },
+  {
+    q: "How much does a dental implant cost in Whitefield, Bengaluru?",
+    a: "The cost of a dental implant depends on the implant brand, whether bone grafting is needed and the type of crown placed on top. After a consultation and X-ray, our implantologist gives you a clear written estimate with no hidden charges, and flexible payment options are available.",
+  },
+  {
+    q: "Dental implant, bridge or denture — which is best for a missing tooth?",
+    a: "Dental implants replace the root as well as the tooth, so they feel natural, protect the jawbone and don't affect neighbouring teeth — with good care they can last a lifetime. Bridges are quicker but rely on the teeth beside the gap, and dentures are the most affordable option for several missing teeth. Our prosthodontist will recommend what suits you.",
+  },
+  {
+    q: "What is the best age for braces or clear aligners?",
+    a: "An orthodontic check-up is recommended around age 7, and most children start braces between 10 and 14. Adults can straighten their teeth at any age — clear aligners are a popular, nearly invisible option for working professionals in Whitefield.",
+  },
+  {
+    q: "Is professional teeth whitening safe for my teeth?",
+    a: "Yes. In-clinic teeth whitening supervised by a dentist is safe for enamel and gives faster, more even results than over-the-counter kits. Some people feel temporary sensitivity for a day or two. Whitening works on natural teeth, not on crowns or fillings.",
+  },
+  {
+    q: "What are the early signs of gum disease, and how is it treated?",
+    a: "Bleeding while brushing, red or swollen gums, bad breath and receding gums are early signs of gum disease. In the early stage (gingivitis) a professional scaling and cleaning usually reverses it. Advanced gum disease (periodontitis) needs deep cleaning or laser gum treatment from our periodontist to stop bone loss and loose teeth.",
+  },
+  {
+    q: "How often should I get a dental check-up and cleaning?",
+    a: "Most people should visit the dentist every six months for a check-up and professional cleaning. If you have gum disease, diabetes, braces or a history of frequent cavities, we may suggest visits every three to four months to keep problems from returning.",
+  },
+  {
+    q: "At what age should my child first visit the dentist?",
+    a: "Children should see a dentist by their first birthday or within six months of the first tooth appearing. Early visits help prevent cavities, check healthy jaw development and make dental care a positive, fear-free experience — our pediatric care is designed to be fun for kids.",
+  },
+  {
+    q: "What are the benefits of laser dentistry?",
+    a: "Laser dentistry is gentle and precise. It often means less bleeding, little or no need for stitches, less discomfort and faster healing. At SmileNest we use dental lasers for gum treatment, gum reshaping and selected soft-tissue procedures.",
+  },
+  {
+    q: "What should I do in a dental emergency?",
+    a: "For severe toothache, a broken or knocked-out tooth, or facial swelling, call us straight away. Rinse with warm water, use a cold compress for swelling, and keep a knocked-out tooth moist in milk. Our Whitefield clinic is open 7 days, 10 AM to 8 PM, and we prioritise urgent cases.",
+  },
 ];
 
 /* Areas used in local-SEO text and structured data */

@@ -155,12 +155,13 @@ const AUTOPLAY_MS = 4000;
 const RESUME_AFTER_MS = 6000;
 
 /** Where a card sits in the deck: 0 = front, 1–2 peek out behind. */
-function deckTarget(pos: number, n: number): TargetAndTransition {
+function deckTarget(pos: number, n: number, out: 1 | -1 = -1): TargetAndTransition {
   if (pos === 0) return { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 };
   if (pos === 1) return { x: 26, y: 12, scale: 0.92, rotate: 5, opacity: 1 };
   if (pos === 2) return { x: -26, y: 22, scale: 0.85, rotate: -6, opacity: 1 };
   // The card that was just dealt off (and the one waiting to come back).
-  if (pos === n - 1 && n > 3) return { x: -380, y: 30, scale: 0.95, rotate: -18, opacity: 0 };
+  // `out` is the side it flew off to: -1 = left, 1 = right.
+  if (pos === n - 1 && n > 3) return { x: 400 * out, y: 30, scale: 0.95, rotate: 20 * out, opacity: 0 };
   return { x: 0, y: 30, scale: 0.78, rotate: 0, opacity: 0 };
 }
 
@@ -176,7 +177,16 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
   const autoplay = !reduce && onScreen && n > 1;
   const held = heldUntil > Date.now();
 
-  const go = (step: number) => setIndex((i) => (i + step + n) % n);
+  // Which side each card left the deck on, so "previous" brings it back from there.
+  const [out, setOut] = useState<Record<number, 1 | -1>>({});
+  /** Deal the next card. `dir` = side the front card flies to; by default it alternates left / right. */
+  const next = (dir?: 1 | -1) => {
+    const d = dir ?? (index % 2 === 0 ? -1 : 1);
+    setOut((o) => ({ ...o, [index]: d }));
+    setIndex((index + 1) % n);
+  };
+  const prev = () => setIndex((index - 1 + n) % n);
+  const go = (step: number) => (step > 0 ? next() : prev());
   const hold = () => setHeldUntil(Date.now() + RESUME_AFTER_MS);
 
   // After the opening deal, cards move without stagger delays.
@@ -191,12 +201,11 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
     const wait = held ? heldUntil - Date.now() : AUTOPLAY_MS;
     const id = setTimeout(() => {
       if (document.hidden) return setHeldUntil(Date.now() + AUTOPLAY_MS);
-      setIndex((i) => (i + 1) % n);
+      next();
     }, wait);
     return () => clearTimeout(id);
   }, [autoplay, index, held, heldUntil, n]);
 
-  const pad = (v: number) => String(v).padStart(2, "0");
 
   return (
     <div ref={wrapRef} className="mt-10 px-6 lg:hidden">
@@ -221,7 +230,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
             const pos = (i - index + n) % n;
             const front = pos === 0;
             const target = dealt
-              ? deckTarget(pos, n)
+              ? deckTarget(pos, n, out[i])
               : { x: 0, y: 80, scale: 0.9, rotate: 0, opacity: 0 };
             return (
               <motion.div
@@ -236,7 +245,11 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
                         stiffness: 170,
                         damping: 22,
                         delay: settled ? 0 : 0.15 + (2 - Math.min(pos, 2)) * 0.15,
-                        opacity: { duration: 0.35, delay: settled ? 0 : 0.15 + (2 - Math.min(pos, 2)) * 0.15 },
+                        // A card flying off stays solid while it slides, then fades at the edge.
+                        opacity:
+                          settled && pos === n - 1 && n > 3
+                            ? { duration: 0.3, delay: 0.35 }
+                            : { duration: 0.35, delay: settled ? 0 : 0.15 + (2 - Math.min(pos, 2)) * 0.15 },
                       }
                 }
                 drag={front && n > 1 ? "x" : false}
@@ -244,10 +257,11 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
                 dragElastic={0.75}
                 onDragStart={hold}
                 onDragEnd={(_, info) => {
-                  if (info.offset.x < -70 || info.velocity.x < -450) go(1);
-                  else if (info.offset.x > 70 || info.velocity.x > 450) go(-1);
+                  // Swipe either way: the card flies off in that direction and the next one comes up.
+                  if (info.offset.x < -70 || info.velocity.x < -450) next(-1);
+                  else if (info.offset.x > 70 || info.velocity.x > 450) next(1);
                 }}
-                style={{ zIndex: front ? 30 : pos === 1 ? 20 : pos === 2 ? 10 : 0 }}
+                style={{ zIndex: front ? 30 : pos === n - 1 && n > 3 ? 40 : pos === 1 ? 20 : pos === 2 ? 10 : 0 }}
                 aria-hidden={!front}
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${n}`}
@@ -306,7 +320,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
           ))}
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-5 flex items-center justify-center gap-4">
           {[
             { step: -1, label: "Previous photo", Icon: ArrowLeft },
             { step: 1, label: "Next photo", Icon: ArrowRight },
@@ -328,21 +342,10 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
               <Icon className="h-4 w-4" />
             </motion.button>
           ))}
-          <p className="order-2 font-serif text-ink tabular-nums" aria-live="polite">
-            <motion.span
-              key={index}
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: EASE }}
-              className="inline-block text-3xl"
-            >
-              {pad(index + 1)}
-            </motion.span>
-            <span className="text-base text-ink/40"> / {pad(n)}</span>
-          </p>
+          {/* position for screen readers only (no visible counter) */}
+          <span className="sr-only" aria-live="polite">Photo {index + 1} of {n}</span>
         </div>
       </motion.div>
-      <p className="mt-4 text-center text-xs text-muted">Swipe the photo to see the next smile</p>
     </div>
   );
 }

@@ -133,7 +133,7 @@ export function WhyUs() {
 }
 
 /* ---------------------------------------------------------------------
-   Kids — tilted photo, floating review, chips
+   Kids — tilted photo, sparkle badge, chips
    --------------------------------------------------------------------- */
 
 const kidsPoint: Variants = {
@@ -203,26 +203,6 @@ export function KidsSection() {
             className="relative aspect-[4/3.6] overflow-hidden rounded-[32px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:rounded-[40px]"
           >
             <SmartImage src={IMG.kids} alt="Happy child at SmileNest kids dental clinic in Whitefield" sizes="(min-width:1024px) 45vw, 92vw" />
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={IN_VIEW}
-            transition={{ delay: 0.5, duration: 0.7, ease: EASE }}
-            className="absolute -bottom-6 -left-2 md:-left-8"
-          >
-            <motion.div
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="rounded-3xl bg-white px-5 py-4 shadow-2xl"
-            >
-              <p className="flex gap-0.5 text-gold">
-                {Array.from({ length: 5 }).map((_, k) => (
-                  <Star key={k} className="h-4 w-4 fill-current" />
-                ))}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-ink">&ldquo;My kids look forward to it!&rdquo;</p>
-            </motion.div>
           </motion.div>
           <motion.span
             aria-hidden
@@ -349,9 +329,6 @@ export function TestimonialCarousel() {
           <Reveal delay={0.2}>
             <div className="mt-8 hidden items-center gap-4 lg:flex">
               <CarouselButtons go={go} />
-              <span className="font-serif text-lg tabular-nums text-muted">
-                <span className="text-ink">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
-              </span>
             </div>
             <Link
               href="/testimonials"
@@ -424,9 +401,9 @@ export function TestimonialCarousel() {
           </div>
           <div className="mt-8 flex items-center justify-between lg:hidden">
             <CarouselButtons go={go} />
-            <span className="font-serif tabular-nums text-muted">
-              <span className="text-ink">{String(i + 1).padStart(2, "0")}</span> / {String(n).padStart(2, "0")}
-            </span>
+            <Link href="/testimonials" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark">
+              All reviews <ArrowUpRight className="h-4 w-4" />
+            </Link>
           </div>
         </Reveal>
       </div>

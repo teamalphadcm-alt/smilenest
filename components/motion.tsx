@@ -215,7 +215,7 @@ function splitWords(node: ReactNode, key = "w"): ReactNode {
       /^\s+$/.test(part) || part === "" ? (
         part
       ) : (
-        <span key={`${key}-${i}`} className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
+        <span key={`${key}-${i}`} className="-mx-[0.12em] -mb-[0.12em] inline-block overflow-hidden px-[0.12em] pb-[0.12em] align-top">
           <motion.span className="inline-block will-change-transform" variants={wordVariant}>
             {part}
           </motion.span>

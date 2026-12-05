@@ -149,11 +149,6 @@ export function Hero() {
               ))}
             </div>
 
-            {/* Braces video — compact card under the chips on phones/tablets */}
-            <div className="relative z-10 order-7 mt-6 lg:hidden">
-              <HeroVideo />
-            </div>
-
             {/* Braces video — landscape panel, right column on desktop */}
             <div className="hidden lg:block">
               <HeroVideoPanel />
@@ -350,53 +345,6 @@ function PlayToggle({ playing, toggle, className = "" }: { playing: boolean; tog
     >
       {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-[1px]" />}
     </button>
-  );
-}
-
-/* Compact card — phones and tablets. */
-function HeroVideo() {
-  const { reduce, playing, toggle, videoProps } = useHeroVideo();
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: reduce ? 0 : 30, clipPath: reduce ? "inset(0% round 26px)" : "inset(14% 14% 14% 14% round 26px)" }}
-      animate={{ opacity: 1, y: 0, clipPath: "inset(0% round 26px)" }}
-      transition={{ delay: 1, duration: 1.2, ease: EASE }}
-    >
-      <motion.div
-        animate={reduce ? undefined : { y: [0, -8, 0] }}
-        transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="relative overflow-hidden rounded-[26px] p-[1.5px] shadow-[0_30px_60px_-20px_rgba(40,12,2,0.75)]"
-      >
-        {/* animated glowing border */}
-        <div
-          aria-hidden
-          className="animate-spin-slow absolute left-1/2 top-1/2 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 bg-[conic-gradient(from_0deg,transparent_0deg,#f6c08f_60deg,transparent_140deg,transparent_220deg,#ffd9b0_280deg,transparent_340deg)] opacity-80"
-        />
-        <div className="relative aspect-video overflow-hidden rounded-[24.5px] bg-black">
-          <video {...videoProps} className="h-full w-full scale-[1.02] object-cover">
-            {VIDEO_SOURCES}
-          </video>
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/0 to-black/10" />
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur">
-            <span className={`h-1.5 w-1.5 rounded-full ${playing ? "bg-[#f87171]" : "bg-white/50"}`} /> Orthodontics
-          </span>
-          <PlayToggle playing={playing} toggle={toggle} className="absolute right-3 top-3 h-9 w-9" />
-          <Link
-            href="/services/orthodontics"
-            className="group absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 text-white"
-          >
-            <span className="leading-tight">
-              <span className="block text-[11px] text-white/70">Advanced dental technology</span>
-              <span className="block font-semibold">Clear braces, gently aligned</span>
-            </span>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:rotate-45">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
-          </Link>
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }
 

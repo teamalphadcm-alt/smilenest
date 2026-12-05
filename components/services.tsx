@@ -326,9 +326,6 @@ function ServiceStage({ services }: { services: Service[] }) {
                 {s.category}
               </motion.span>
             </AnimatePresence>
-            <span className="rounded-full bg-ember/50 px-3 py-1 text-xs font-semibold tabular-nums text-white backdrop-blur">
-              {num(active)} <span className="text-white/50">/ {num(n - 1)}</span>
-            </span>
           </div>
 
           {/* copy */}
@@ -345,14 +342,7 @@ function ServiceStage({ services }: { services: Service[] }) {
                   out: { opacity: 0, y: -10, transition: { duration: 0.25 } },
                 }}
               >
-                <motion.span
-                  variants={stageLine}
-                  aria-hidden
-                  className="block font-serif text-[76px] leading-[0.8] text-transparent [-webkit-text-stroke:1px_rgba(234,152,43,0.7)]"
-                >
-                  {num(active)}
-                </motion.span>
-                <motion.h3 variants={stageLine} className="mt-3 font-serif text-[30px] leading-[1.05] text-white">
+                <motion.h3 variants={stageLine} className="font-serif text-[30px] leading-[1.05] text-white">
                   {s.name}
                 </motion.h3>
                 <motion.p variants={stageLine} className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/75">

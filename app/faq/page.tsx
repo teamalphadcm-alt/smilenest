@@ -9,7 +9,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faq" },
 };
 
-const allFaqs = [...FAQS, ...SERVICES.flatMap((t) => t.faqs)];
+// One entry per question in the structured data (search engines dislike duplicates).
+const allFaqs = [...FAQS, ...SERVICES.flatMap((t) => t.faqs)].filter(
+  (f, i, list) => list.findIndex((g) => g.q.toLowerCase() === f.q.toLowerCase()) === i,
+);
 const faqLd = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -20,7 +23,7 @@ const faqLd = {
   })),
 };
 
-const groups = [{ id: "general", title: "General", items: FAQS }, ...SERVICES.map((t) => ({ id: t.slug, title: t.name, items: t.faqs }))];
+const groups = [{ id: "general", title: "Common dental questions", items: FAQS }, ...SERVICES.map((t) => ({ id: t.slug, title: t.name, items: t.faqs }))];
 
 export default function FAQPage() {
   return (

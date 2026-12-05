@@ -17,21 +17,9 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { EASE } from "@/components/site";
 import { ENQUIRY, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
 
-const SEEN_KEY = "smilenest-enquiry-seen"; // pop-up has opened at least once this visit
-const SENT_KEY = "smilenest-enquiry-sent"; // visitor has sent an enquiry — stop auto-opening
-
-function setFlag(key: string) {
-  try {
-    sessionStorage.setItem(key, "1");
-  } catch {}
-}
-function hasFlag(key: string) {
-  try {
-    return sessionStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
+/* Timing lives in memory only (no storage), so every page load or refresh
+   starts fresh: the pop-up opens straight away, then again every
+   `reopenEverySeconds` after it is closed. */
 
 export function EnquiryPopup() {
   const pathname = usePathname();
@@ -41,6 +29,8 @@ export function EnquiryPopup() {
   const [showFab, setShowFab] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  const seen = useRef(false); // has opened during this page load
+  const [enquirySent, setEnquirySent] = useState(false); // stop auto-opening until the next refresh
 
   const hidden = !ENQUIRY.enabled || ENQUIRY.hideOn.includes(pathname);
 
@@ -49,7 +39,7 @@ export function EnquiryPopup() {
     setSent(false);
     setErrors({});
     setOpen(true);
-    setFlag(SEEN_KEY);
+    seen.current = true;
   }, []);
 
   const close = useCallback(() => {
@@ -60,15 +50,13 @@ export function EnquiryPopup() {
   // Auto-open: first shortly after the site opens, then again every
   // `reopenEverySeconds` after it is closed — until an enquiry is sent.
   useEffect(() => {
-    if (hidden || open || hasFlag(SENT_KEY)) return;
-    const first = !hasFlag(SEEN_KEY);
+    if (hidden || open || enquirySent) return;
+    const first = !seen.current;
     const seconds = first ? ENQUIRY.firstOpenAfterSeconds : ENQUIRY.reopenEverySeconds;
     if (!seconds) return;
-    const id = setTimeout(() => {
-      if (!hasFlag(SENT_KEY)) show();
-    }, seconds * 1000);
+    const id = setTimeout(show, seconds * 1000);
     return () => clearTimeout(id);
-  }, [hidden, open, pathname, show]);
+  }, [hidden, open, enquirySent, pathname, show]);
 
   // Floating button: on the home page it waits until you scroll past the
   // hero, so it never covers the hero's "Book an appointment" button.
@@ -150,7 +138,7 @@ export function EnquiryPopup() {
 
     window.open(WHATSAPP_LINK(text), "_blank", "noopener,noreferrer");
     setSent(true);
-    setFlag(SENT_KEY);
+    setEnquirySent(true);
   }
 
   if (hidden) return null;

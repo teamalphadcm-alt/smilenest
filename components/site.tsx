@@ -622,20 +622,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 overflow-hidden md:mt-16" aria-hidden>
-          <motion.p
-            initial={{ y: reduce ? 0 : "60%", opacity: 0 }}
-            whileInView={{ y: "0%", opacity: 1 }}
-            viewport={IN_VIEW}
-            transition={{ duration: 1.2, ease: EASE }}
-            className="select-none whitespace-nowrap text-center font-serif text-[21vw] leading-[0.85] text-white/[0.05] lg:text-[220px]"
-          >
-            SmileNest
-          </motion.p>
-        </div>
-
         {/* Bottom bar — extra bottom padding keeps it clear of the floating Enquire / WhatsApp buttons */}
-        <div className="flex flex-col items-start justify-between gap-5 border-t border-white/15 pb-20 pt-8 text-sm text-white/60 md:flex-row md:items-center md:pb-16">
+        <div className="mt-12 flex flex-col items-start justify-between gap-5 border-t border-white/15 pb-20 pt-8 text-sm text-white/60 md:mt-16 md:flex-row md:items-center md:pb-16">
           <p>
             © {new Date().getFullYear()} {SITE.name}. All rights reserved.
           </p>
