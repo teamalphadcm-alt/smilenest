@@ -201,8 +201,24 @@ export async function sitemapPosts() {
   return soft("sitemapPosts", [], () =>
     db.post.findMany({
       where: { ...liveWhere(), noindex: false },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, title: true, updatedAt: true, coverImage: true },
       orderBy: { publishAt: "desc" },
     }),
   );
+}
+
+/** Blog categories that have live, indexable posts, with their newest update (for sitemaps). */
+export async function sitemapCategories() {
+  return soft("sitemapCategories", [] as { slug: string; name: string; updatedAt: Date }[], async () => {
+    const rows = await db.category.findMany({
+      where: { posts: { some: { ...liveWhere(), noindex: false } } },
+      select: {
+        slug: true,
+        name: true,
+        posts: { where: { ...liveWhere(), noindex: false }, select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 1 },
+      },
+      orderBy: { name: "asc" },
+    });
+    return rows.map((c) => ({ slug: c.slug, name: c.name, updatedAt: c.posts[0]?.updatedAt ?? new Date() }));
+  });
 }

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ServiceDetail } from "@/components/services";
 import { SERVICES, SITE, getService } from "@/lib/data";
 import { latestPosts } from "@/lib/cms/public";
+import { LD_ID, abs, faqLd, ldJson, pageMeta } from "@/lib/seo";
 
 /* One page per entry in SERVICES (lib/data.ts) — add a service there and
    its page is created automatically. */
@@ -20,12 +21,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const s = getService(slug);
   if (!s) return {};
-  return {
+  return pageMeta({
     title: s.seoTitle,
     description: s.metaDescription,
-    alternates: { canonical: `/services/${s.slug}` },
-    openGraph: { title: `${s.seoTitle} | ${SITE.short}`, description: s.metaDescription, url: `/services/${s.slug}`, images: [s.image] },
-  };
+    path: `/services/${s.slug}`,
+    image: s.image,
+    imageAlt: `${s.name} at ${SITE.name}, Whitefield`,
+  });
 }
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,36 +35,30 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
   const s = getService(slug);
   if (!s) notFound();
 
+  const url = abs(`/services/${s.slug}`);
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "MedicalProcedure",
+      "@type": "Service",
+      "@id": `${url}#service`,
       name: s.name,
+      serviceType: s.name,
+      category: `${s.category} dentistry`,
       description: s.metaDescription,
-      url: `${SITE.url}/services/${s.slug}`,
-      howPerformed: s.steps.map((st) => st.text).join(" "),
-      provider: { "@type": "Dentist", name: SITE.name, url: SITE.url, telephone: SITE.phone },
+      url,
+      image: abs(s.image),
+      provider: { "@id": LD_ID.clinic },
+      areaServed: { "@type": "City", name: SITE.address.city },
+      audience: { "@type": "PeopleAudience", audienceType: "Children, adults and families" },
+      mainEntityOfPage: url,
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: SITE.url },
-        { "@type": "ListItem", position: 2, name: "Services", item: `${SITE.url}/services` },
-        { "@type": "ListItem", position: 3, name: s.name, item: `${SITE.url}/services/${s.slug}` },
-      ],
-    },
+    faqLd(s.faqs),
   ];
 
   return (
     <>
       <ServiceDetail slug={s.slug} posts={await latestPosts(2, { relatedServices: listHas(s.slug) })} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SERVICES, TEAM } from "@/lib/data";
+import { AUTHORS, SERVICES, TEAM, getAuthor } from "@/lib/data";
 import { SLUG_RE } from "@/lib/cms/slug";
 
 /* Server-side validation for everything the admin can submit.
@@ -39,7 +39,13 @@ export const postInput = z
         }
         return d;
       }),
-    authorName: z.string().refine((v) => TEAM.some((d) => d.name === v), "Choose an author"),
+    authorName: z.string().refine((v) => AUTHORS.some((a) => a.name === v), "Choose an author"),
+    // Only a SmileNest dentist can be the medical reviewer.
+    reviewerName: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : undefined))
+      .refine((v) => v === undefined || TEAM.some((d) => d.name === v), "Choose a SmileNest dentist"),
     categoryId: optionalText(40),
     tags: z.array(z.string().trim().min(1).max(40)).max(15, "Up to 15 tags"),
     relatedServices: z.array(z.string()).max(6).refine(
@@ -66,6 +72,12 @@ export const postInput = z
       else if (p.publishAt.getTime() <= Date.now())
         ctx.addIssue({ code: "custom", path: ["publishAt"], message: "Scheduled time must be in the future" });
     }
+    if (p.status !== "DRAFT" && !getAuthor(p.authorName)?.isDentist && !p.reviewerName)
+      ctx.addIssue({
+        code: "custom",
+        path: ["reviewerName"],
+        message: "This author isn't a dentist — a SmileNest dentist must review the article before it can be published",
+      });
     if (p.status !== "DRAFT" && p.content.replace(/<[^>]*>/g, "").trim().length < 20)
       ctx.addIssue({ code: "custom", path: ["content"], message: "Write the article before publishing" });
   });

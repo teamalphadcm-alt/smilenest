@@ -33,6 +33,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ServiceThumb } from "@/components/ServiceThumb";
 import { ClipReveal, EASE, Reveal, WordReveal, IN_VIEW } from "@/components/motion";
 import { FEATURED_SERVICES, NAV, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
+import { breadcrumbLd, ldJson } from "@/lib/seo";
+import { CookieSettingsButton } from "@/components/CookieConsent";
 
 export { EASE, Reveal } from "@/components/motion";
 
@@ -523,6 +525,7 @@ export function Footer() {
     { label: "Blog", href: "/blog" },
     { label: "FAQ", href: "/faq" },
     { label: "Contact", href: "/contact" },
+    { label: "Dentist in Whitefield", href: "/dentist-in-whitefield" },
   ];
   const reduce = useReducedMotion();
   return (
@@ -626,6 +629,16 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-5 border-t border-white/15 pb-20 pt-8 text-sm text-white/60 md:mt-16 md:flex-row md:items-center md:pb-16">
           <p>
             © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+            <span className="mx-2 text-white/30">·</span>
+            <Link href="/site-map" className="underline-offset-4 transition-colors hover:text-white hover:underline">
+              Site map
+            </Link>
+            <span className="mx-2 text-white/30">·</span>
+            <Link href="/cookie-policy" className="underline-offset-4 transition-colors hover:text-white hover:underline">
+              Cookie policy
+            </Link>
+            <span className="mx-2 text-white/30">·</span>
+            <CookieSettingsButton className="underline-offset-4 transition-colors hover:text-white hover:underline" />
           </p>
           <a
             href={CREDIT.url}
@@ -720,8 +733,15 @@ export function PageHero({
   /** Optional extra content under the text (buttons, chips…). */
   children?: ReactNode;
 }) {
+  const pathname = usePathname() || "/";
+  const crumbs = breadcrumbLd([
+    { name: "Home", path: "/" },
+    ...(parent ? [{ name: parent.label, path: parent.href }] : []),
+    { name: crumb, path: pathname },
+  ]);
   return (
     <section className="bg-peach-wash relative overflow-hidden pb-12 pt-28 md:pb-20 md:pt-40">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
       <div className="bg-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(180deg,#000,transparent_85%)]" />
       <div className="animate-blob pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-brand/25 blur-3xl" />
       <div className="animate-blob pointer-events-none absolute -right-20 top-40 h-72 w-72 rounded-full bg-gold/30 blur-3xl [animation-delay:-6s]" />
@@ -729,7 +749,7 @@ export function PageHero({
         className={`relative mx-auto grid max-w-7xl items-center gap-10 px-5 md:px-8 lg:gap-14 ${image ? "lg:grid-cols-[1.05fr_1fr]" : ""}`}
       >
         <div className={image ? "" : "max-w-4xl"}>
-          <Reveal y={12}>
+          <Reveal onMount y={12}>
             <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted md:mb-6">
               <Link href="/" className="transition-colors hover:text-ink">
                 Home
@@ -761,11 +781,11 @@ export function PageHero({
           >
             {title}
           </WordReveal>
-          <Reveal delay={0.35} from="blur" y={16}>
+          <Reveal onMount delay={0.35} from="blur" y={16}>
             <p className={`mt-5 text-base leading-relaxed text-muted md:mt-6 md:text-xl ${image ? "max-w-xl" : "max-w-2xl"}`}>{sub}</p>
           </Reveal>
           {children && (
-            <Reveal delay={0.45} y={16}>
+            <Reveal onMount delay={0.45} y={16}>
               <div className="mt-7">{children}</div>
             </Reveal>
           )}

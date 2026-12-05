@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { CTABanner, TestimonialGrid } from "@/components/sections";
 import { Button, PageHero } from "@/components/site";
 import { SITE } from "@/lib/data";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Patient Reviews & Testimonials",
   description: "Read genuine patient reviews of SmileNest Dental Clinic in Whitefield, Bengaluru — gentle care for families, kids, root canals, braces and more.",
-  alternates: { canonical: "/testimonials" },
-};
+  path: "/testimonials",
+});
 
 export default function TestimonialsPage() {
   return (

@@ -9,6 +9,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ConsentGate } from "@/components/CookieConsent";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "framer-motion";
 import {
   ArrowUpRight,
@@ -486,6 +487,8 @@ export function FAQAccordion({
 }) {
   const [open, setOpen] = useState<number | null>(0);
   const list = limit ? items.slice(0, limit) : items;
+  // Questions sit one level below the nearest heading: h4 under a group title (h3), otherwise h3.
+  const Q = title ? "h4" : "h3";
   return (
     <div id={id} className="mx-auto max-w-3xl scroll-mt-36">
       {title && (
@@ -505,7 +508,7 @@ export function FAQAccordion({
                 isOpen ? "border-transparent bg-white shadow-[0_24px_50px_-30px_rgba(124,45,11,0.45)]" : "border-ink/10 bg-white/50 hover:bg-white"
               }`}
             >
-              <h4>
+              <Q>
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -522,21 +525,19 @@ export function FAQAccordion({
                     <Plus className="h-4 w-4" />
                   </motion.span>
                 </button>
-              </h4>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    id={panelId}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.45, ease: EASE }}
-                    className="overflow-hidden"
-                  >
-                    <p className="px-5 pb-6 leading-relaxed text-muted md:px-7">{f.a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              </Q>
+              {/* Answers stay in the HTML when closed, so search engines and answer engines can read every one. */}
+              <motion.div
+                id={panelId}
+                initial={false}
+                animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.45, ease: EASE }}
+                className="overflow-hidden"
+                aria-hidden={!isOpen}
+                inert={!isOpen}
+              >
+                <p className="px-5 pb-6 leading-relaxed text-muted md:px-7">{f.a}</p>
+              </motion.div>
             </StaggerItem>
           );
         })}
@@ -1098,13 +1099,15 @@ export function ContactSection() {
 
       <ClipReveal from="up" zoom={false} className="mx-auto mt-6 max-w-7xl md:mt-8">
         <div className="relative overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)] md:rounded-[36px]">
-          <iframe
-            title={`Map to ${SITE.name}`}
-            src={SITE.mapEmbed}
-            className="h-[320px] w-full border-0 grayscale-[30%] md:h-[440px]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <ConsentGate label="The map" className="h-[320px] w-full md:h-[440px]">
+            <iframe
+              title={`Map to ${SITE.name}`}
+              src={SITE.mapEmbed}
+              className="h-[320px] w-full border-0 grayscale-[30%] md:h-[440px]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </ConsentGate>
           <a
             href={SITE.mapLink}
             target="_blank"

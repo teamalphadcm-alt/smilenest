@@ -25,6 +25,8 @@ export default async function NewPostPage() {
           status: "DRAFT",
           publishAt: null,
           authorName: TEAM[0].name,
+          reviewerName: "",
+          reviewedAt: null,
           categoryId: "",
           tags: [],
           relatedServices: [],

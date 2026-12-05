@@ -32,6 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     robots: p.noindex ? { index: false, follow: true } : undefined,
     openGraph: {
       type: "article",
+      siteName: "SmileNest Dental Clinic",
+      locale: "en_IN",
       title,
       description,
       url: `/blog/${p.slug}`,

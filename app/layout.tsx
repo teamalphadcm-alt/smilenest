@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { ConsentProvider } from "@/components/CookieConsent";
+import { CONSENT_PREFS_COOKIE, CONSENT_VERSION } from "@/lib/consent";
 import { EnquiryPopup } from "@/components/EnquiryPopup";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site";
-import { AREAS_SERVED, SERVICES, SITE, TEAM } from "@/lib/data";
+import { AREAS_SERVED, SITE } from "@/lib/data";
+import { SITE_DESCRIPTION, ldJson, siteGraphLd } from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
-const DESCRIPTION =
-  "SmileNest Dental Clinic is a family-friendly dental clinic in Whitefield, Bengaluru. Specialist dentists Dr. Moumita Chakraborty (Prosthodontist & Implantologist) and Dr. Urvashi Singh (Periodontist & Laser Specialist) offer implants, root canals, orthodontics, whitening, laser dentistry, gum care and pediatric dentistry. Open 7 days.";
+const DESCRIPTION = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name} | Best Dentist in ${SITE.address.area}, ${SITE.address.city}`,
+    default: `${SITE.name}, ${SITE.address.area} | Family & Specialist Dentists`,
     template: `%s | ${SITE.short} Dental Clinic`,
   },
   description: DESCRIPTION,
@@ -42,8 +44,17 @@ export const metadata: Metadata = {
     title: `${SITE.name} — Where Every Smile Finds a Home`,
     description: DESCRIPTION,
   },
-  twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  twitter: { card: "summary_large_image", title: `${SITE.name} — Where Every Smile Finds a Home`, description: DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  // Google Search Console: set GOOGLE_SITE_VERIFICATION (the content="…" value only) in the environment.
+  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+          ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+        },
+      }
+    : {}),
   formatDetection: { telephone: true, email: true, address: true },
 };
 
@@ -51,46 +62,17 @@ export const viewport: Viewport = {
   themeColor: "#b54d16",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Dentist",
-  "@id": `${SITE.url}/#clinic`,
-  name: SITE.name,
-  alternateName: SITE.short,
-  description: DESCRIPTION,
-  url: SITE.url,
-  logo: `${SITE.url}/logo.png`,
-  image: `${SITE.url}/opengraph-image`,
-  telephone: SITE.phone,
-  email: SITE.email,
-  priceRange: "₹₹",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: SITE.address.line1,
-    addressLocality: `${SITE.address.area}, ${SITE.address.city}`,
-    addressRegion: SITE.address.region,
-    postalCode: SITE.address.postal,
-    addressCountry: SITE.address.country,
-  },
-  geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
-  hasMap: SITE.mapLink,
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "10:00",
-      closes: "20:00",
-    },
-  ],
-  areaServed: AREAS_SERVED.map((a) => ({ "@type": "Place", name: `${a}, Bengaluru` })),
-  employee: TEAM.map((d) => ({ "@type": "Person", name: d.name, jobTitle: d.role, honorificSuffix: d.qual })),
-  availableService: SERVICES.map((s) => ({ "@type": "MedicalProcedure", name: s.name, url: `${SITE.url}/services/${s.slug}` })),
-  sameAs: Object.values(SITE.social).filter(Boolean),
-};
+const jsonLd = siteGraphLd(AREAS_SERVED);
+// The prefs cookie is URL-encoded ("v%3D1.0%26a%3D…"); dots in the version are escaped for the regex.
+const CONSENT_SNIPPET = `if(/(?:^|; )${CONSENT_PREFS_COOKIE}=v%3D${encodeURIComponent(CONSENT_VERSION).replace(/\./g, "\\.")}%26/.test(document.cookie))document.documentElement.dataset.consent="1"`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${fraunces.variable} ${jakarta.variable}`}>
+    <html lang="en-IN" className={`${fraunces.variable} ${jakarta.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Hide the cookie banner before first paint if a choice for this policy version is already saved. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SNIPPET }} />
+      </head>
       <body>
         {/* If JavaScript is off, show everything instead of leaving animated content hidden. */}
         <noscript>
@@ -102,6 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <ConsentProvider>
         <SiteChrome>
           <ScrollProgress />
           <Navbar />
@@ -112,7 +95,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <WhatsAppFab />
           <EnquiryPopup />
         </SiteChrome>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        </ConsentProvider>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       </body>
     </html>
   );

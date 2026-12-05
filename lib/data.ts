@@ -95,11 +95,11 @@ export type GalleryCard = {
 /* Home "Results" photos. Every card is the same portrait size (3:4);
    portrait photos fit best — wide photos are trimmed at the sides. */
 export const GALLERY: GalleryCard[] = [
-  { src: "/images/results/result-1.jpg", alt: "Smile result at SmileNest 1", rotate: -6, y: -10 },
-  { src: "/images/results/result-2.jpg", alt: "Smile result at SmileNest 2", rotate: -3, y: 20 },
-  { src: "/images/results/result-3.jpg", alt: "Smile result at SmileNest 3", rotate: 2, y: -5 },
-  { src: "/images/results/result-4.jpg", alt: "Smile result at SmileNest 4", rotate: 5, y: 25 },
-  { src: "/images/results/result-5.jpg", alt: "Smile result at SmileNest 5", rotate: -4, y: -15, glow: true },
+  { src: "/images/results/result-1.jpg", alt: "Smile result 1 after dental treatment at SmileNest Dental Clinic, Whitefield", rotate: -6, y: -10 },
+  { src: "/images/results/result-2.jpg", alt: "Smile result 2 after dental treatment at SmileNest Dental Clinic, Whitefield", rotate: -3, y: 20 },
+  { src: "/images/results/result-3.jpg", alt: "Smile result 3 after dental treatment at SmileNest Dental Clinic, Whitefield", rotate: 2, y: -5 },
+  { src: "/images/results/result-4.jpg", alt: "Smile result 4 after dental treatment at SmileNest Dental Clinic, Whitefield", rotate: 5, y: 25 },
+  { src: "/images/results/result-5.jpg", alt: "Smile result 5 after dental treatment at SmileNest Dental Clinic, Whitefield", rotate: -4, y: -15, glow: true },
 ];
 
 /* ---------- Stats ---------- */
@@ -632,6 +632,24 @@ export const TEAM: Doctor[] = [
     quote: "A beautiful smile is more than aesthetics — it is about confidence, health and happiness. I am honoured to help my patients rediscover their smile.",
   },
 ];
+
+/* ---------- Blog authors ----------
+   Who can be credited on an article. Only dentists (TEAM) can be chosen as
+   the medical reviewer; articles by a non-dentist author can't be published
+   until a SmileNest dentist has reviewed them. */
+export type Author = { name: string; role: string; qual?: string; image?: string; bio: string; isDentist: boolean };
+
+export const AUTHORS: Author[] = [
+  ...TEAM.map((d) => ({ name: d.name, role: d.role, qual: d.qual, image: d.image, bio: d.bio, isDentist: true })),
+  {
+    name: "Sathyabhushan M N",
+    role: "Digital Marketer",
+    bio: "Writes patient guides for the SmileNest website. Not a dental professional — every health article he writes is reviewed by a SmileNest dentist before it is published.",
+    isDentist: false,
+  },
+];
+
+export const getAuthor = (name: string) => AUTHORS.find((a) => a.name === name);
 
 /* ---------- Testimonials ----------
    Taken from the clinic's previous website. Set `sample: true` on any

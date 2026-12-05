@@ -74,6 +74,7 @@ export function Reveal({
   from = "up",
   duration = 0.8,
   as = "div",
+  onMount = false,
 }: {
   children: ReactNode;
   delay?: number;
@@ -83,8 +84,26 @@ export function Reveal({
   from?: RevealFrom;
   duration?: number;
   as?: "div" | "li" | "span" | "section" | "article";
+  /** Play on page load with a CSS animation (for content above the fold). */
+  onMount?: boolean;
 }) {
   const reduce = useReducedMotion();
+  if (onMount) {
+    const Plain = as as ElementType;
+    const h = hiddenState(from, y) as { x?: number; y?: number; scale?: number; filter?: string };
+    const style = {
+      "--rv-x": `${h.x ?? 0}px`,
+      "--rv-y": `${h.y ?? 0}px`,
+      "--rv-s": h.scale ?? 1,
+      "--rv-blur": h.filter ? "10px" : "0px",
+      animation: `reveal-in ${duration}s cubic-bezier(${EASE.join(",")}) ${delay}s both`,
+    } as React.CSSProperties;
+    return (
+      <Plain className={`reveal-in ${className}`} style={style}>
+        {children}
+      </Plain>
+    );
+  }
   const Tag = motion[as];
   return (
     <Tag
@@ -209,28 +228,37 @@ export function StaggerItem({
 
 const LAZY = Symbol.for("react.lazy");
 
-function splitWords(node: ReactNode, key = "w"): ReactNode {
+/** CSS mode: words animate with a stylesheet animation, `n` counts words for the stagger. */
+type WordClock = { n: number; delay: number; gap: number };
+
+function splitWords(node: ReactNode, key = "w", css?: WordClock): ReactNode {
   if (typeof node === "string") {
     return node.split(/(\s+)/).map((part, i) =>
       /^\s+$/.test(part) || part === "" ? (
         part
       ) : (
         <span key={`${key}-${i}`} className="-mx-[0.12em] -mb-[0.12em] inline-block overflow-hidden px-[0.12em] pb-[0.12em] align-top">
-          <motion.span className="inline-block will-change-transform" variants={wordVariant}>
-            {part}
-          </motion.span>
+          {css ? (
+            <span className="word-rise inline-block" style={{ animationDelay: `${(css.delay + css.gap * css.n++).toFixed(2)}s` }}>
+              {part}
+            </span>
+          ) : (
+            <motion.span className="inline-block will-change-transform" variants={wordVariant}>
+              {part}
+            </motion.span>
+          )}
         </span>
       ),
     );
   }
-  if (Array.isArray(node)) return node.map((n, i) => splitWords(n, `${key}-${i}`));
+  if (Array.isArray(node)) return node.map((n, i) => splitWords(n, `${key}-${i}`, css));
   /* JSX passed down from a server component can arrive wrapped in a lazy
      reference. Unwrap it so its words animate too; if it isn't ready,
      leave it as plain (visible) content. */
   if (node && typeof node === "object" && (node as { $$typeof?: symbol }).$$typeof === LAZY) {
     const lazy = node as unknown as { _init: (p: unknown) => ReactNode; _payload: unknown };
     try {
-      return splitWords(lazy._init(lazy._payload), key);
+      return splitWords(lazy._init(lazy._payload), key, css);
     } catch {
       return node;
     }
@@ -238,7 +266,7 @@ function splitWords(node: ReactNode, key = "w"): ReactNode {
   if (isValidElement(node)) {
     const el = node as ReactElement<{ children?: ReactNode; className?: string }>;
     if (el.props.children === undefined) return el;
-    const kids = Children.toArray(el.props.children).map((c, i) => splitWords(c, `${key}-${i}`));
+    const kids = Children.toArray(el.props.children).map((c, i) => splitWords(c, `${key}-${i}`, css));
     /* Rebuild plain tags (<em>, <strong>…) as fresh client elements.
        Elements that arrive from a server component don't reliably pass
        animation variants through when cloned. */
@@ -275,9 +303,14 @@ export function WordReveal({
     const Plain = as as ElementType;
     return <Plain className={className}>{children}</Plain>;
   }
-  const trigger = animateOnMount ? { animate: "show" } : { whileInView: "show", viewport: IN_VIEW };
+  /* Above-the-fold headings animate with CSS so they're visible from first
+     paint rather than after JavaScript loads. Same motion and stagger. */
+  if (animateOnMount) {
+    const Plain = as as ElementType;
+    return <Plain className={className}>{splitWords(children, "w", { n: 0, delay, gap })}</Plain>;
+  }
   return (
-    <Tag className={className} initial="hidden" {...trigger} variants={staggerParent(gap, delay)}>
+    <Tag className={className} initial="hidden" whileInView="show" viewport={IN_VIEW} variants={staggerParent(gap, delay)}>
       {splitWords(children)}
     </Tag>
   );
@@ -317,6 +350,28 @@ export function ClipReveal({
 }) {
   const reduce = useReducedMotion();
   if (reduce) return <div className={className}>{children}</div>;
+  /* On-load reveals (page headers) run as a CSS animation so they start at
+     first paint instead of waiting for JavaScript — the header photo is
+     usually the page's Largest Contentful Paint. Same motion as below. */
+  if (onMount) {
+    const ease = `cubic-bezier(${EASE.join(",")})`;
+    return (
+      <div className={className}>
+        <div
+          className="clip-reveal relative h-full w-full"
+          style={{ "--clip-from": CLIP_START[from], animation: `clip-reveal ${duration}s ${ease} ${delay}s both` } as React.CSSProperties}
+        >
+          {zoom ? (
+            <div className="absolute inset-0" style={{ animation: `clip-zoom ${duration + 0.5}s ${ease} ${delay}s both` }}>
+              {children}
+            </div>
+          ) : (
+            children
+          )}
+        </div>
+      </div>
+    );
+  }
   /* The outer box is what the viewport observer watches. It must stay
      unclipped: Chrome reports a fully clipped element as never visible,
      so watching the clipped layer itself would never trigger. */

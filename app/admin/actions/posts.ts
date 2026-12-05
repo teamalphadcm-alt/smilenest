@@ -7,6 +7,7 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
 import { postInput } from "@/lib/cms/schemas";
+import { getAuthor } from "@/lib/data";
 import { readingMinutes, sanitizePostHtml } from "@/lib/cms/sanitize";
 import { slugify } from "@/lib/cms/slug";
 import { revalidateBlog } from "@/lib/cms/revalidate";
@@ -40,7 +41,7 @@ export async function savePost(id: string | null, raw: unknown): Promise<SaveRes
   }
 
   const content = sanitizePostHtml(p.content);
-  const previous = id ? await db.post.findUnique({ where: { id }, select: { slug: true, publishAt: true } }) : null;
+  const previous = id ? await db.post.findUnique({ where: { id }, select: { slug: true, publishAt: true, reviewerName: true, reviewedAt: true } }) : null;
   if (id && !previous) return { ok: false, errors: {}, message: "This post was deleted." };
 
   // Published posts keep their original date unless a new one is given.
@@ -63,6 +64,9 @@ export async function savePost(id: string | null, raw: unknown): Promise<SaveRes
     publishAt,
     readMins: readingMinutes(content),
     authorName: p.authorName,
+    reviewerName: p.reviewerName ?? null,
+    // The review date is recorded by the server when a reviewer is first chosen (or changed).
+    reviewedAt: !p.reviewerName ? null : p.reviewerName === previous?.reviewerName ? (previous?.reviewedAt ?? new Date()) : new Date(),
     featured: p.featured,
     relatedServices: fromList(p.relatedServices),
     seoTitle: p.seoTitle ?? null,
@@ -106,9 +110,12 @@ export async function unpublishPost(id: string) {
 export async function publishNow(id: string) {
   await requireUser();
   idSchema.parse(id);
-  const current = await db.post.findUnique({ where: { id }, select: { content: true } });
+  const current = await db.post.findUnique({ where: { id }, select: { content: true, authorName: true, reviewerName: true } });
   if (!current || current.content.replace(/<[^>]*>/g, "").trim().length < 20) {
     return { ok: false as const, message: "Write the article before publishing." };
+  }
+  if (!getAuthor(current.authorName)?.isDentist && !current.reviewerName) {
+    return { ok: false as const, message: "A SmileNest dentist must review this article (open it and choose a reviewer) before it can be published." };
   }
   const post = await db.post.update({ where: { id }, data: { status: "PUBLISHED", publishAt: new Date() }, select: { slug: true } });
   revalidateBlog(post.slug);

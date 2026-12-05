@@ -14,6 +14,7 @@ import { ServicesGrid, ServicesMarquee } from "@/components/services";
 import { QuickActions } from "@/components/site";
 import { FAQS } from "@/lib/data";
 import { latestPosts } from "@/lib/cms/public";
+import { faqLd, ldJson } from "@/lib/seo";
 
 // Re-check for new blog posts at most once a minute.
 export const revalidate = 60;
@@ -22,11 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const faqLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.slice(0, 4).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
+const homeFaqLd = faqLd(FAQS.slice(0, 4));
 
 /* Home page — reorder or remove sections here. */
 export default async function HomePage() {
@@ -45,7 +42,7 @@ export default async function HomePage() {
       {posts.length > 0 && <BlogTeaser posts={posts} />}
       <FAQSection limit={4} />
       <CTABanner />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(homeFaqLd) }} />
     </>
   );
 }

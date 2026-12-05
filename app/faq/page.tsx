@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { CTABanner, FAQAccordion, FAQTopics } from "@/components/sections";
 import { PageHero } from "@/components/site";
 import { FAQS, SERVICES } from "@/lib/data";
+import { ldJson, pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Dental FAQs — Appointments, Treatments & Costs",
-  description: "Answers to common questions about appointments, timings, payments and dental treatments at SmileNest Dental Clinic, Whitefield, Bengaluru.",
-  alternates: { canonical: "/faq" },
-};
+export const metadata: Metadata = pageMeta({
+  title: "Dental FAQs — Treatments, Costs & Appointments",
+  description: "Clear answers to common dental questions — root canals, implants, braces, whitening, gum disease, kids' dental visits and emergencies — from SmileNest Dental Clinic, Whitefield, Bengaluru.",
+  path: "/faq",
+});
 
 // One entry per question in the structured data (search engines dislike duplicates).
 const allFaqs = [...FAQS, ...SERVICES.flatMap((t) => t.faqs)].filter(
@@ -45,7 +46,7 @@ export default function FAQPage() {
         </div>
       </section>
       <CTABanner title="Still have a question?" sub="Our front desk is happy to help — call, WhatsApp or drop in." />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqLd) }} />
     </>
   );
 }

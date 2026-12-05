@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, FolderOpen, Image as ImageIcon, LayoutDashboard, PenSquare, Tags } from "lucide-react";
+import { FileText, FolderOpen, Image as ImageIcon, LayoutDashboard, LineChart, PenSquare, Tags } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard, exact: true },
@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/admin/categories", label: "Categories", Icon: FolderOpen },
   { href: "/admin/tags", label: "Tags", Icon: Tags },
   { href: "/admin/media", label: "Media", Icon: ImageIcon },
+  { href: "/admin/seo", label: "SEO", Icon: LineChart },
 ];
 
 export function AdminNav() {

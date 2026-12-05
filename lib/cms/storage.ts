@@ -30,7 +30,7 @@ export async function saveImage(bytes: Uint8Array, kind: string): Promise<Stored
   const d = new Date();
   const name = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}-${randomBytes(8).toString("hex")}.${ext}`;
   await mkdir(uploadDir(), { recursive: true });
-  await writeFile(path.join(uploadDir(), name), bytes, { flag: "wx" });
+  await writeFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ uploadDir(), name), bytes, { flag: "wx" });
   const size = imageSize(bytes, kind);
   return { url: `/media/${name}`, publicId: name, width: size?.w ?? null, height: size?.h ?? null, bytes: bytes.length, format: ext };
 }
@@ -38,7 +38,7 @@ export async function saveImage(bytes: Uint8Array, kind: string): Promise<Stored
 export async function readImage(name: string) {
   if (!SAFE_NAME.test(name)) return null;
   try {
-    return await readFile(path.join(uploadDir(), name));
+    return await readFile(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ uploadDir(), name));
   } catch {
     return null;
   }
@@ -46,7 +46,7 @@ export async function readImage(name: string) {
 
 export async function deleteImage(name: string) {
   if (!SAFE_NAME.test(name)) return;
-  await unlink(path.join(uploadDir(), name)).catch(() => {});
+  await unlink(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ uploadDir(), name)).catch(() => {});
 }
 
 /** Read pixel dimensions from the file header (no image library needed). */

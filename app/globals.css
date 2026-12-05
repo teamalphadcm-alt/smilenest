@@ -382,3 +382,38 @@ button {
   padding: 0.1em 0.35em;
   font-size: 0.9em;
 }
+
+/* Cookie banner: slides in with CSS (no JavaScript needed to paint it), and is
+   hidden before first paint for visitors who already saved a choice. */
+@keyframes consent-in {
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+.consent-banner { animation: consent-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+html[data-consent] .consent-banner { display: none; }
+@media (prefers-reduced-motion: reduce) { .consent-banner { animation: none; } }
+
+/* ClipReveal on page load (components/motion.tsx) */
+@keyframes clip-reveal {
+  from { clip-path: var(--clip-from); }
+  to { clip-path: inset(0% 0% 0% 0% round 0px); }
+}
+@keyframes clip-zoom {
+  from { transform: scale(1.18); }
+  to { transform: none; }
+}
+/* Reveal / WordReveal on page load (components/motion.tsx) */
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--rv-x, 0), var(--rv-y, 0)) scale(var(--rv-s, 1));
+    filter: blur(var(--rv-blur, 0));
+  }
+}
+@keyframes word-rise {
+  from { transform: translateY(110%); }
+}
+.word-rise { animation: word-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .clip-reveal, .clip-reveal > div, .reveal-in, .word-rise { animation: none !important; }
+}

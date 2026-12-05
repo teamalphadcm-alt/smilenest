@@ -20,6 +20,8 @@ export type EditorPost = {
   status: "DRAFT" | "PUBLISHED" | "SCHEDULED";
   publishAt: string | null; // ISO
   authorName: string;
+  reviewerName: string;
+  reviewedAt: string | null; // ISO, set by the server (display only)
   categoryId: string;
   tags: string[];
   relatedServices: string[];
@@ -45,6 +47,8 @@ function toLocalInput(iso: string | null) {
 export function PostEditor({
   initial,
   authors,
+  reviewers,
+  dentistAuthors,
   categories,
   services,
   siteUrl,
@@ -52,6 +56,8 @@ export function PostEditor({
 }: {
   initial: EditorPost;
   authors: Option[];
+  reviewers: Option[];
+  dentistAuthors: string[];
   categories: Option[];
   services: Option[];
   siteUrl: string;
@@ -285,6 +291,21 @@ export function PostEditor({
           </select>
           <FieldError msg={errors.authorName} />
 
+          <label className="admin-label mt-3" htmlFor="reviewer">
+            Medically reviewed by{!dentistAuthors.includes(post.authorName) && <span className="text-red-600"> *</span>}
+          </label>
+          <select id="reviewer" value={post.reviewerName} onChange={(e) => set("reviewerName", e.target.value)} className="admin-input">
+            <option value="">Not reviewed yet</option>
+            {reviewers.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+          </select>
+          <p className="mt-1 text-xs text-muted">
+            {dentistAuthors.includes(post.authorName)
+              ? "Optional when a dentist wrote the article."
+              : "Required before publishing: the author isn't a dentist. Only select a dentist who has actually checked the article."}
+            {post.reviewerName && post.reviewedAt && ` Reviewed ${new Date(post.reviewedAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}.`}
+          </p>
+          <FieldError msg={errors.reviewerName} />
+
           <label className="admin-label mt-3" htmlFor="category">Category</label>
           <select id="category" value={post.categoryId} onChange={(e) => set("categoryId", e.target.value)} className="admin-input">
             <option value="">No category</option>
@@ -430,6 +451,7 @@ const FIELD_LABEL: Record<string, string> = {
   coverImage: "Cover image",
   coverAlt: "Cover alt text",
   authorName: "Author",
+  reviewerName: "Medical reviewer",
   categoryId: "Category",
   tags: "Tags",
   relatedServices: "Related treatments",

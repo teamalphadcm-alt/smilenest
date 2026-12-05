@@ -3,20 +3,30 @@ import { BlogList } from "@/components/blog";
 import { CTABanner } from "@/components/sections";
 import { SITE } from "@/lib/data";
 import { categoriesWithPosts, listLivePosts } from "@/lib/cms/public";
+import { LD_ID, abs, breadcrumbLd, ldJson, pageMeta } from "@/lib/seo";
 
 type Search = { q?: string; category?: string; tag?: string; page?: string };
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
   const sp = await searchParams;
   const filtered = !!(sp.q || sp.tag || (sp.page && sp.page !== "1"));
-  return {
-    title: "Dental Health Blog — Tips from Whitefield Dentists",
-    description:
-      "Dental care tips and treatment guides from the specialists at SmileNest Dental Clinic, Whitefield, Bengaluru — implants, root canals, gum health, kids' teeth and more.",
-    alternates: { canonical: sp.category && !filtered ? `/blog?category=${encodeURIComponent(sp.category)}` : "/blog" },
-    // Search results and deep pages shouldn't compete with the main listing.
-    ...(filtered ? { robots: { index: false, follow: true } } : {}),
-  };
+  const cat = sp.category ? (await categoriesWithPosts()).find((c) => c.slug === sp.category) : undefined;
+  // Category pages are real landing pages with their own title; an unknown category isn't.
+  const meta = cat
+    ? pageMeta({
+        title: `${cat.name} — Dental Articles from Whitefield Dentists`,
+        description: `${cat.name} articles from the specialist dentists at SmileNest Dental Clinic, Whitefield, Bengaluru: practical advice, treatment guides and answers to common questions.`,
+        path: `/blog?category=${encodeURIComponent(cat.slug)}`,
+      })
+    : pageMeta({
+        title: "Dental Health Blog — Tips from Whitefield Dentists",
+        description:
+          "Dental care tips and treatment guides from the specialists at SmileNest Dental Clinic, Whitefield, Bengaluru — implants, root canals, gum health, kids' teeth and more.",
+        path: "/blog",
+      });
+  // Search results, tag filters, deep pages and unknown categories shouldn't compete with the main listing.
+  if (filtered || (sp.category && !cat)) meta.robots = { index: false, follow: true };
+  return meta;
 }
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<Search> }) {
@@ -34,8 +44,11 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
+    "@id": `${abs("/blog")}#blog`,
     name: `${SITE.short} Dental Blog`,
-    url: `${SITE.url}/blog`,
+    url: abs("/blog"),
+    inLanguage: "en-IN",
+    publisher: { "@id": LD_ID.clinic },
     blogPost: posts.map((p) => ({
       "@type": "BlogPosting",
       headline: p.title,
@@ -44,6 +57,13 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
       author: { "@type": "Person", name: p.author },
     })),
   };
+
+  const activeCat = category ? categories.find((c) => c.slug === category) : undefined;
+  const crumbs = breadcrumbLd([
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    ...(activeCat ? [{ name: activeCat.name, path: `/blog?category=${encodeURIComponent(activeCat.slug)}` }] : []),
+  ]);
 
   return (
     <>
@@ -60,7 +80,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         total={total}
       />
       <CTABanner title="Have a question about your teeth?" sub="Book a consultation or send us a WhatsApp message — we're happy to help." />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([jsonLd, crumbs]) }} />
     </>
   );
 }

@@ -43,6 +43,8 @@ export default async function EditPostPage({
           status: post.status,
           publishAt: post.publishAt?.toISOString() ?? null,
           authorName: post.authorName,
+          reviewerName: post.reviewerName ?? "",
+          reviewedAt: post.reviewedAt?.toISOString() ?? null,
           categoryId: post.categoryId ?? "",
           tags: post.tags.map((t) => t.name),
           relatedServices: toList(post.relatedServices),

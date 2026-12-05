@@ -11,3 +11,4 @@ next-env.d.ts
 
 # CMS data: SQLite database + uploaded images (back this folder up)
 /data/
+gsc-service-account*.json

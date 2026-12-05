@@ -81,7 +81,11 @@ model Post {
   // PUBLISHED: the publication date. SCHEDULED: when it goes live.
   publishAt       DateTime?
   readMins        Int        @default(1)
-  authorName      String // matches a doctor in lib/data.ts TEAM
+  authorName      String // matches an entry in lib/data.ts AUTHORS
+  // Health content written by a non-dentist must be reviewed by a SmileNest
+  // dentist (lib/data.ts TEAM) before it can be published.
+  reviewerName    String?
+  reviewedAt      DateTime?
   featured        Boolean    @default(false)
   relatedServices String     @default("[]") // JSON list of service slugs from lib/data.ts
 
@@ -117,4 +121,115 @@ model Media {
   createdAt    DateTime @default(now())
   uploadedById String?
   uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+}
+
+enum ConsentStatus {
+  ACCEPTED_ALL // every category allowed
+  REJECTED_NON_ESSENTIAL // necessary cookies only
+  CUSTOM // chosen category by category
+}
+
+// Cookie-consent record, one row per browser. `consentId` is a random,
+// anonymous ID kept in an httpOnly first-party cookie — no name, email,
+// IP address or user agent is stored. Updating preferences updates the
+// same row (no duplicates); `version` is the cookie-policy version the
+// visitor agreed to.
+model CookieConsent {
+  id         String        @id @default(cuid())
+  consentId  String        @unique
+  necessary  Boolean       @default(true)
+  analytics  Boolean       @default(false)
+  marketing  Boolean       @default(false)
+  functional Boolean       @default(false)
+  status     ConsentStatus
+  version    String
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([updatedAt])
+}
+
+// ---------- SEO tracking (admin → SEO) ----------
+
+// The tracked keyword list (imported from seo/keyword-research.csv).
+// searchVolume / difficulty are only filled from a named data source.
+model SeoKeyword {
+  id               String           @id @default(cuid())
+  keyword          String           @unique
+  category         String // primary | local | treatment | informational | commercial
+  intent           String // transactional | commercial | informational | navigational
+  targetUrl        String // site path, e.g. /services/root-canal-treatment
+  location         String
+  priority         String // P1 | P2 | P3
+  targetPosition   Int
+  searchVolume     Int?
+  volumeSource     String?
+  difficulty       Int?
+  difficultySource String?
+  notes            String?
+  active           Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  rankings         KeywordRanking[]
+  gscMetrics       GscKeywordMetric[]
+}
+
+// One rank check from a rank-tracking provider. position null = not in the checked depth.
+model KeywordRanking {
+  id         String     @id @default(cuid())
+  keywordId  String
+  keyword    SeoKeyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  position   Int?
+  rankingUrl String?
+  source     String // e.g. "DataForSEO SERP (google.co.in, Bengaluru)"
+  location   String
+  checkedAt  DateTime   @default(now())
+
+  @@index([keywordId, checkedAt])
+}
+
+// Google Search Console performance for a keyword over a date range.
+// Average position here is NOT the same as a rank-tracker position.
+model GscKeywordMetric {
+  id          String     @id @default(cuid())
+  keywordId   String
+  keyword     SeoKeyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  startDate   DateTime
+  endDate     DateTime
+  clicks      Int
+  impressions Int
+  ctr         Float
+  position    Float
+  topPage     String?
+  fetchedAt   DateTime   @default(now())
+
+  @@unique([keywordId, startDate, endDate])
+}
+
+// Result of the Search Console URL Inspection API (Google's own index status).
+model UrlInspection {
+  id              String    @id @default(cuid())
+  url             String
+  verdict         String? // PASS | NEUTRAL | FAIL | ...
+  coverageState   String? // e.g. "Submitted and indexed"
+  indexingState   String?
+  robotsTxtState  String?
+  pageFetchState  String?
+  googleCanonical String?
+  userCanonical   String?
+  lastCrawlTime   DateTime?
+  inspectedAt     DateTime  @default(now())
+
+  @@index([url, inspectedAt])
+}
+
+// Sitemap processing status reported by Search Console.
+model GscSitemap {
+  path           String    @id
+  lastSubmitted  DateTime?
+  lastDownloaded DateTime?
+  isPending      Boolean   @default(false)
+  errors         Int       @default(0)
+  warnings       Int       @default(0)
+  checkedAt      DateTime  @default(now())
 }
