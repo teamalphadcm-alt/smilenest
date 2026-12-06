@@ -9,7 +9,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ConsentGate } from "@/components/CookieConsent";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "framer-motion";
 import {
   ArrowUpRight,
@@ -1099,15 +1098,13 @@ export function ContactSection() {
 
       <ClipReveal from="up" zoom={false} className="mx-auto mt-6 max-w-7xl md:mt-8">
         <div className="relative overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)] md:rounded-[36px]">
-          <ConsentGate label="The map" className="h-[320px] w-full md:h-[440px]">
-            <iframe
-              title={`Map to ${SITE.name}`}
-              src={SITE.mapEmbed}
-              className="h-[320px] w-full border-0 grayscale-[30%] md:h-[440px]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </ConsentGate>
+          <iframe
+            title={`Map to ${SITE.name}`}
+            src={SITE.mapEmbed}
+            className="h-[320px] w-full border-0 grayscale-[30%] md:h-[440px]"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
           <a
             href={SITE.mapLink}
             target="_blank"

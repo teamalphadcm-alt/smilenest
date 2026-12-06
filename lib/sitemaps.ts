@@ -42,7 +42,6 @@ async function pages(): Promise<Entry[]> {
     { path: "/testimonials", lastmod: CONTENT_UPDATED, changefreq: "monthly", priority: 0.6 },
     { path: "/faq", lastmod: CONTENT_UPDATED, changefreq: "monthly", priority: 0.7 },
     { path: "/site-map", lastmod: newest, changefreq: "monthly", priority: 0.3 },
-    { path: "/cookie-policy", lastmod: CONTENT_UPDATED, changefreq: "yearly", priority: 0.2 },
   ];
 }
 

@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-import { ConsentProvider } from "@/components/CookieConsent";
-import { CONSENT_PREFS_COOKIE, CONSENT_VERSION } from "@/lib/consent";
 import { EnquiryPopup } from "@/components/EnquiryPopup";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site";
@@ -63,16 +61,10 @@ export const viewport: Viewport = {
 };
 
 const jsonLd = siteGraphLd(AREAS_SERVED);
-// The prefs cookie is URL-encoded ("v%3D1.0%26a%3D…"); dots in the version are escaped for the regex.
-const CONSENT_SNIPPET = `if(/(?:^|; )${CONSENT_PREFS_COOKIE}=v%3D${encodeURIComponent(CONSENT_VERSION).replace(/\./g, "\\.")}%26/.test(document.cookie))document.documentElement.dataset.consent="1"`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" className={`${fraunces.variable} ${jakarta.variable}`} suppressHydrationWarning>
-      <head>
-        {/* Hide the cookie banner before first paint if a choice for this policy version is already saved. */}
-        <script dangerouslySetInnerHTML={{ __html: CONSENT_SNIPPET }} />
-      </head>
       <body>
         {/* If JavaScript is off, show everything instead of leaving animated content hidden. */}
         <noscript>
@@ -84,7 +76,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <ConsentProvider>
         <SiteChrome>
           <ScrollProgress />
           <Navbar />
@@ -95,7 +86,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <WhatsAppFab />
           <EnquiryPopup />
         </SiteChrome>
-        </ConsentProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       </body>
     </html>

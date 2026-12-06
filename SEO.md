@@ -96,41 +96,16 @@ and prints the status of each sitemap. One-time setup:
 
    `gsc-service-account*.json` is already git-ignored.
 
-## 4. Cookie consent
+## 4. Cookies
 
-* **Banner** on first visit: *Accept all*, *Reject non-essential* or
-  *Customise*. **Cookie settings** in the footer and on `/cookie-policy`
-  reopens the choices at any time.
-* **Categories:**
-  * Necessary: always on.
-  * Functional: the Google Map on `/contact` only loads after this is allowed;
-    until then there's a placeholder with an "Allow & show the map" button.
-  * Analytics: Google Analytics 4 loads only if `NEXT_PUBLIC_GA_MEASUREMENT_ID`
-    is set *and* the visitor allows it. Withdrawing consent deletes the `_ga`
-    cookies.
-  * Marketing: nothing uses it yet.
-* **Storage:**
-  * Choices are saved in the SQLite table `CookieConsent` through
-    `/api/consent` (GET reads, POST saves).
-  * One row per browser, linked by a random, httpOnly `sn_cid` cookie.
-  * Each row holds the choices, the status (`ACCEPTED_ALL`,
-    `REJECTED_NON_ESSENTIAL` or `CUSTOM`), the policy version and created and
-    updated times.
-  * No name, email, IP address or user agent is stored.
-  * A readable `sn_consent` cookie mirrors the saved choice so pages know what
-    may load.
-* **Security:**
-  * The server validates input with Zod (strict schema of three booleans).
-  * It accepts JSON only, with a 512-byte body limit.
-  * Requests from other sites are refused.
-  * There are 30 saves per IP per 10 minutes.
-  * The client can't turn off "necessary".
-* **Changing the policy:** edit `lib/consent.ts`. Bump `CONSENT_VERSION` and
-  every visitor is asked again. The cookie table on `/cookie-policy` is
-  generated from `COOKIE_TABLE` in the same file, so update it if you add a
-  tool.
-* Migration: `prisma/migrations/20261205160441_cookie_consent`. It is applied
-  automatically by `npm run dev`, `npm run build` and `npm start`.
+The website shows no cookie banner and sets no tracking cookies. The only
+cookie it sets is `sn_admin_session`, which keeps clinic staff signed in to
+`/admin`. The Google Map on `/contact` and `/dentist-in-whitefield` is a Google
+embed and loads straight away; Google may set its own cookies when it does.
+
+The old `CookieConsent` database table (migration
+`20261205160441_cookie_consent`) is no longer used and has been left in place
+so no data is deleted.
 
 ## 5. Local SEO, articles, keywords and backlinks
 

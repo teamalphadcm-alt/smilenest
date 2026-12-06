@@ -29,7 +29,6 @@ const MAIN = [
   { href: "/blog", label: "Dental health blog" },
   { href: "/contact", label: "Contact & directions" },
   { href: "/dentist-in-whitefield", label: "Dentist in Whitefield" },
-  { href: "/cookie-policy", label: "Cookie policy" },
 ];
 
 const CATEGORIES = ["Preventive", "Restorative", "Cosmetic", "Specialist"] as const;

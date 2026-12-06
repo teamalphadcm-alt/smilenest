@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
-import { ConsentGate } from "@/components/CookieConsent";
 import { CTABanner, FAQAccordion, TeamGrid } from "@/components/sections";
 import { PageHero, Reveal, SectionHeading } from "@/components/site";
 import { AREAS_SERVED, IMG, SERVICES, SITE, TEAM, WHATSAPP_LINK } from "@/lib/data";
@@ -132,15 +131,13 @@ export default function WhitefieldPage() {
             </a>
           </Reveal>
           <Reveal delay={0.1} className="overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)]">
-            <ConsentGate label="The map" className="h-full min-h-[320px] w-full">
-              <iframe
-                title={`Map to ${SITE.name}, Whitefield`}
-                src={SITE.mapEmbed}
-                className="h-full min-h-[320px] w-full border-0 lg:min-h-[460px]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </ConsentGate>
+            <iframe
+              title={`Map to ${SITE.name}, Whitefield`}
+              src={SITE.mapEmbed}
+              className="h-full min-h-[320px] w-full border-0 lg:min-h-[460px]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </Reveal>
         </div>
       </section>

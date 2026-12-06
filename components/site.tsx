@@ -34,7 +34,6 @@ import { ServiceThumb } from "@/components/ServiceThumb";
 import { ClipReveal, EASE, Reveal, WordReveal, IN_VIEW } from "@/components/motion";
 import { FEATURED_SERVICES, NAV, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
 import { breadcrumbLd, ldJson } from "@/lib/seo";
-import { CookieSettingsButton } from "@/components/CookieConsent";
 
 export { EASE, Reveal } from "@/components/motion";
 
@@ -633,12 +632,6 @@ export function Footer() {
             <Link href="/site-map" className="underline-offset-4 transition-colors hover:text-white hover:underline">
               Site map
             </Link>
-            <span className="mx-2 text-white/30">·</span>
-            <Link href="/cookie-policy" className="underline-offset-4 transition-colors hover:text-white hover:underline">
-              Cookie policy
-            </Link>
-            <span className="mx-2 text-white/30">·</span>
-            <CookieSettingsButton className="underline-offset-4 transition-colors hover:text-white hover:underline" />
           </p>
           <a
             href={CREDIT.url}
