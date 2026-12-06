@@ -43,13 +43,24 @@ function clientIp(req: NextRequest) {
   return (req.headers.get("x-forwarded-for")?.split(",")[0] || req.headers.get("x-real-ip") || "unknown").trim();
 }
 
+/** Lower-cases a host and drops default ports, so "Example.com:443" matches "example.com". */
+function normHost(h: string | null | undefined) {
+  return (h ?? "").split(",")[0].trim().toLowerCase().replace(/:(80|443)$/, "");
+}
+
 /** Only accept writes made by this website's own pages. */
 function sameOrigin(req: NextRequest) {
+  // Modern browsers label every request; pages can't forge this header.
+  const site = req.headers.get("sec-fetch-site");
+  if (site === "same-origin") return true;
+  if (site === "cross-site" || site === "same-site") return false;
+
+  // Older browsers: compare the Origin with the host we were reached on (directly or via a proxy).
   const origin = req.headers.get("origin");
   if (!origin) return false;
   try {
-    const host = new URL(origin).host;
-    return host === req.headers.get("host") || host === req.headers.get("x-forwarded-host");
+    const host = normHost(new URL(origin).host);
+    return [req.headers.get("host"), req.headers.get("x-forwarded-host"), req.nextUrl.host].some((h) => h && normHost(h) === host);
   } catch {
     return false;
   }
