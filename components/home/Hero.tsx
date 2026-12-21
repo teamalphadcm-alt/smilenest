@@ -12,7 +12,7 @@
 
 import Link from "next/link";
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -20,10 +20,11 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowUpRight, Award, CalendarCheck, Pause, Phone, Play, Sparkles } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { EASE, IN_VIEW } from "@/components/motion";
 import { SmartImage, buttonClass, openEnquiry } from "@/components/site";
 import { SERVICES, SITE, TEAM } from "@/lib/data";
+import { doctorPath } from "@/lib/schema";
 
 /* Left padding that lines the panel's content up with the navbar. */
 const PAD_L = "pl-5 md:pl-8 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]";
@@ -34,12 +35,12 @@ const PAD_L = "pl-5 md:pl-8 xl:pl-[max(2rem,calc((100vw-80rem)/2+2rem))]";
      Gentle / Care for / a Brighter / Smile */
 const HEADLINE = [
   [
-    { text: "Gentle", cls: "mr-[0.22em] text-[#f6c08f] lg:mr-0 lg:block" },
+    { text: "Gentle", cls: "text-[#f6c08f] lg:block" },
     { text: "Care for", cls: "text-[#f6c08f] lg:block" },
   ],
   [
-    { text: "a", cls: "mr-[0.22em] text-[#f6c08f]" },
-    { text: "Brighter", cls: "mr-[0.22em] text-white lg:mr-0" },
+    { text: "a", cls: "text-[#f6c08f]" },
+    { text: "Brighter", cls: "text-white" },
     { text: "Smile", cls: "text-white lg:block" },
   ],
 ];
@@ -63,7 +64,7 @@ export function Hero() {
           <div className={`relative flex flex-col pb-8 pr-5 pt-28 md:pr-8 md:pt-36 lg:col-span-2 lg:grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12 lg:pb-20 lg:pt-32 xl:gap-20 lg:pr-[max(2rem,calc((100vw-80rem)/2+2rem))] ${PAD_L}`}>
             {/* Left column on desktop (display: contents on phones so the order-* classes still apply) */}
             <div className="contents lg:block">
-            <motion.p
+            <m.p
               initial={{ opacity: 0, y: reduce ? 0 : 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
@@ -71,37 +72,32 @@ export function Hero() {
             >
               <span className="h-px w-8 bg-peach/60" aria-hidden />
               Your Neighborhood Dental Home.
-            </motion.p>
+            </m.p>
 
+            {/* The headline is the page's Largest Contentful Paint, so it renders
+                immediately (no JS-driven entrance) — it's visible on first paint.
+                Same words and line breaks as before; one H1 with the main keyword. */}
             <h1 className="relative z-10 order-2 mt-5 text-[clamp(34px,10.6vw,72px)] font-light leading-[1.04] tracking-tight lg:order-none lg:mt-6 lg:leading-[1.02] lg:text-[clamp(48px,4.4vw,72px)]">
               {HEADLINE.map((line, li) => (
                 <span key={li} className="block">
                   {line.map((word, wi) => (
-                    <span key={word.text} className={`inline-block overflow-hidden pb-[0.08em] align-top ${word.cls}`}>
-                      <motion.span
-                        className="inline-block"
-                        initial={{ y: reduce ? 0 : "105%", opacity: reduce ? 0 : 1 }}
-                        animate={{ y: "0%", opacity: 1 }}
-                        transition={{ duration: 1, delay: 0.25 + (li * 2 + wi) * 0.09, ease: EASE }}
-                      >
-                        {word.text}
-                      </motion.span>
-                    </span>
-                  ))}
+                    <Fragment key={word.text}>
+                      {wi > 0 && " "}
+                      <span className={`inline-block pb-[0.08em] align-top ${word.cls}`}>{word.text}</span>
+                    </Fragment>
+                  ))}{" "}
                 </span>
               ))}
+              <span className="sr-only"> — dentist in {SITE.address.area}, {SITE.address.city}</span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: reduce ? 0 : 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.75, ease: EASE }}
+            <p
               className="relative z-10 order-3 mt-4 max-w-md text-[15px] leading-relaxed text-white/75 md:text-lg lg:mt-6 lg:max-w-[26rem]"
             >
               Specialist dental care for the whole family in {SITE.address.area} — gentle, honest and open every day.
-            </motion.p>
+            </p>
 
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: reduce ? 0 : 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
@@ -119,7 +115,7 @@ export function Hero() {
                   Explore services
                 </Link>
               </span>
-            </motion.div>
+            </m.div>
 
             </div>
 
@@ -131,7 +127,7 @@ export function Hero() {
             {/* Trust chips — phones/tablets (on desktop they float on the video) */}
             <div className="no-scrollbar relative z-10 order-6 -mx-5 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8 lg:hidden">
               {CHIPS.map(({ Icon, title, sub }, i) => (
-                <motion.div
+                <m.div
                   key={title}
                   initial={{ opacity: 0, y: reduce ? 0 : 14 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -145,7 +141,7 @@ export function Hero() {
                     <span className="block text-sm font-semibold">{title}</span>
                     <span className="block text-[11px] text-white/65">{sub}</span>
                   </span>
-                </motion.div>
+                </m.div>
               ))}
             </div>
 
@@ -222,49 +218,34 @@ function ToothStage() {
     return () => window.removeEventListener("pointermove", onMove);
   }, [reduce, mx, my]);
 
+  /* Performance: the entrance, glow and endless float are CSS animations on
+     their own GPU layers (will-change), so the blurred SVG is painted once
+     and then only composited — previously Framer Motion re-painted it every
+     frame, which kept a phone's main thread busy. Same look and timing. */
   return (
-    <motion.div style={reduce ? undefined : { y: parallaxY, scale: parallaxScale }} className="relative flex h-full items-center justify-center">
+    <m.div style={reduce ? undefined : { y: parallaxY, scale: parallaxScale }} className="relative flex h-full items-center justify-center will-change-transform">
       {/* glow */}
-      <motion.div
+      <div
         aria-hidden
-        initial={{ opacity: 0, scale: 0.6 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.8, ease: EASE }}
-        className="absolute left-1/2 top-[34%] aspect-square h-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,206,150,0.55)_0%,rgba(255,170,90,0.18)_45%,transparent_70%)] blur-xl"
+        className="tooth-glow-in absolute left-1/2 top-[34%] aspect-square h-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,206,150,0.55)_0%,rgba(255,170,90,0.18)_45%,transparent_70%)] blur-xl"
       />
       {/* orbit rings */}
-      <motion.div
-        aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.6, duration: 1.4 }}
-        className="absolute left-1/2 top-[44%] aspect-square h-[86%] -translate-x-1/2 -translate-y-1/2"
-      >
-        <div className="animate-spin-slow absolute inset-0 rounded-full border border-dashed border-white/20">
+      <div aria-hidden className="tooth-fade-in absolute left-1/2 top-[44%] aspect-square h-[86%] -translate-x-1/2 -translate-y-1/2">
+        <div className="animate-spin-slow absolute inset-0 rounded-full border border-dashed border-white/20 will-change-transform">
           <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-peach shadow-[0_0_14px_4px_rgba(246,192,143,0.7)]" />
         </div>
         <div className="absolute inset-[12%] rounded-full border border-white/10" />
-      </motion.div>
+      </div>
 
       {/* the implant */}
-      <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 70, filter: "blur(14px)" }}
-        animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-        transition={{ duration: 1.5, delay: 0.15, ease: EASE }}
-        className="relative h-full"
-      >
-        <motion.div
-          animate={reduce ? undefined : { y: [0, -18, 0], rotate: [-1.2, 1.2, -1.2] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="h-full"
-        >
-          <motion.div style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 900 }} className="h-full">
+      <div className="tooth-enter relative h-full will-change-transform">
+        <div className="tooth-float h-full will-change-transform">
+          <m.div style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 900 }} className="h-full">
             <Implant />
-          </motion.div>
-        </motion.div>
-      </motion.div>
-
-    </motion.div>
+          </m.div>
+        </div>
+      </div>
+    </m.div>
   );
 }
 
@@ -356,13 +337,13 @@ function HeroVideoPanel() {
 
   return (
     <div className="relative">
-      <motion.div
+      <m.div
         initial={reduce ? { opacity: 0 } : { opacity: 0, clipPath: "inset(6% 6% 6% 6% round 32px)" }}
         animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0% round 32px)" }}
         transition={{ duration: 1.3, delay: 0.25, ease: EASE }}
         className="relative aspect-[16/10.5] overflow-hidden rounded-[32px] bg-[#2a0f04] shadow-[0_50px_100px_-40px_rgba(30,8,0,0.85)]"
       >
-        <motion.div
+        <m.div
           initial={reduce ? { scale: 1.08 } : { scale: 1.2 }}
           animate={{ scale: 1.08 }}
           transition={{ duration: 2.4, delay: 0.25, ease: EASE }}
@@ -371,22 +352,22 @@ function HeroVideoPanel() {
           <video {...videoProps} className="h-full w-full object-cover">
             {VIDEO_SOURCES}
           </video>
-        </motion.div>
+        </m.div>
 
         {/* gentle shading so the overlays stay legible */}
         <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/5 to-black/15" />
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[32px] ring-1 ring-inset ring-white/15" />
 
-        <motion.span
+        <m.span
           initial={{ opacity: 0, y: reduce ? 0 : -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.1, duration: 0.7, ease: EASE }}
           className="absolute left-6 top-6 rounded-full bg-white/15 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-white ring-1 ring-white/30 backdrop-blur-md"
         >
           Pain-free visits
-        </motion.span>
+        </m.span>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.3, duration: 0.7 }}
@@ -401,8 +382,8 @@ function HeroVideoPanel() {
           </Link>
           <span aria-hidden className="h-4 w-px bg-white/30" />
           <PlayToggle playing={playing} toggle={toggle} className="h-9 w-9 ring-1 ring-white/25" />
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
     </div>
   );
@@ -438,9 +419,9 @@ function Clock() {
 function TeamCards() {
   return (
     <ul className="mt-5 grid grid-cols-2 gap-3">
-      {TEAM.map((m, i) => (
-        <motion.li
-          key={m.name}
+      {TEAM.map((doc, i) => (
+        <m.li
+          key={doc.name}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={IN_VIEW}
@@ -448,22 +429,22 @@ function TeamCards() {
           className="overflow-hidden rounded-[20px] bg-ink/60"
         >
           <Link
-            href="/team"
+            href={doctorPath(doc)}
             className="group relative block aspect-[4/5] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
           >
             <SmartImage
-              src={m.image}
-              alt={`${m.name}, ${m.role}`}
+              src={doc.image}
+              alt={`${doc.name}, ${doc.role}`}
               sizes="(min-width:768px) 40vw, 46vw"
               className="object-top transition-transform duration-700 group-hover:scale-105"
             />
             <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent" />
             <span className="absolute inset-x-3 bottom-3 text-white">
-              <span className="block text-sm font-semibold leading-tight">{m.name}</span>
-              <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-peach/90">{m.role}</span>
+              <span className="block text-sm font-semibold leading-tight">{doc.name}</span>
+              <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-peach/90">{doc.role}</span>
             </span>
           </Link>
-        </motion.li>
+        </m.li>
       ))}
     </ul>
   );

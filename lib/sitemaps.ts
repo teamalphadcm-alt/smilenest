@@ -2,6 +2,8 @@ import "server-only";
 import { GALLERY, GALLERY_PHOTOS, IMG, SERVICES, TEAM } from "@/lib/data";
 import { sitemapCategories, sitemapPosts } from "@/lib/cms/public";
 import { CONTENT_UPDATED, abs } from "@/lib/seo";
+import { LOCATIONS } from "@/lib/content/locations";
+import { doctorPath } from "@/lib/schema";
 
 /* =====================================================================
    XML SITEMAPS
@@ -42,6 +44,8 @@ async function pages(): Promise<Entry[]> {
     { path: "/testimonials", lastmod: CONTENT_UPDATED, changefreq: "monthly", priority: 0.6 },
     { path: "/faq", lastmod: CONTENT_UPDATED, changefreq: "monthly", priority: 0.7 },
     { path: "/site-map", lastmod: newest, changefreq: "monthly", priority: 0.3 },
+    ...TEAM.map((d) => ({ path: doctorPath(d), lastmod: CONTENT_UPDATED, changefreq: "monthly" as const, priority: 0.7 })),
+    ...LOCATIONS.map((l) => ({ path: `/dentist-in-${l.slug}`, lastmod: CONTENT_UPDATED, changefreq: "monthly" as const, priority: 0.8 })),
   ];
 }
 
@@ -84,6 +88,7 @@ async function images(): Promise<Entry[]> {
     },
     { path: "/about", lastmod: CONTENT_UPDATED, images: [img(IMG.clinic, "Inside SmileNest Dental Clinic"), img(IMG.treatmentRoom, "Treatment room")] },
     { path: "/team", lastmod: CONTENT_UPDATED, images: TEAM.map((d) => img(d.image, `${d.name}, ${d.role}`)) },
+    ...TEAM.map((d) => ({ path: doctorPath(d), lastmod: CONTENT_UPDATED, images: [img(d.image, `${d.name}, ${d.role}`)] })),
     { path: "/contact", lastmod: CONTENT_UPDATED, images: [img(IMG.reception, "SmileNest reception")] },
     { path: "/dentist-in-whitefield", lastmod: CONTENT_UPDATED, images: [img(IMG.clinic, "SmileNest Dental Clinic, Whitefield")] },
     { path: "/results", lastmod: CONTENT_UPDATED, images: [...GALLERY, ...GALLERY_PHOTOS].map((g) => img(g.src, g.alt)) },

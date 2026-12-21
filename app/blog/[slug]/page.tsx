@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PostArticle } from "@/components/PostArticle";
 import { getLivePost, relatedPosts } from "@/lib/cms/public";
+import { ogCardUrl } from "@/lib/seo";
 
 /* Blog articles come from the database. Pages are cached and refreshed
    at most every 60 s (and immediately when a post is saved in the admin),
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const description = p.seoDescription || p.excerpt;
   const image = p.ogImage || p.coverImage;
   return {
-    title: { absolute: p.seoTitle ? p.seoTitle : `${p.title} | SmileNest Dental Clinic` },
+    // Posts' own SEO title wins; otherwise "<title> | SmileNest" (shorter suffix keeps more titles under 60 chars).
+    title: { absolute: p.seoTitle ? p.seoTitle : `${p.title} | SmileNest` },
     description,
     keywords: p.seoKeywords,
     authors: [{ name: p.authorName }],
@@ -42,9 +44,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       authors: [p.authorName],
       section: p.category?.name,
       tags: p.tags.map((t) => t.name),
-      ...(image ? { images: [{ url: image, alt: p.coverAlt || p.title }] } : {}),
+      images: image ? [{ url: image, alt: p.coverAlt || p.title }] : [{ url: ogCardUrl(p.title), width: 1200, height: 630, alt: p.title }],
     },
-    twitter: { card: "summary_large_image", title, description, ...(image ? { images: [image] } : {}) },
+    twitter: { card: "summary_large_image", title, description, images: [image || ogCardUrl(p.title)] },
   };
 }
 

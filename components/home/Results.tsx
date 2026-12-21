@@ -7,7 +7,7 @@
    ===================================================================== */
 
 import {
-  motion,
+  m,
   useInView,
   useReducedMotion,
   useScroll,
@@ -120,7 +120,7 @@ function GalleryCardItem({
       : "shadow-[0_30px_60px_-20px_rgba(124,45,11,0.35)]";
 
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={target}
       onAnimationComplete={() => {
@@ -140,7 +140,7 @@ function GalleryCardItem({
         priority={index === 0}
         sizes="(min-width:1024px) 25vw, 80vw"
       />
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -212,7 +212,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
       {/* Deck */}
       <div className="relative mx-auto w-[min(70vw,300px)]">
         {/* soft backdrop shapes */}
-        <motion.div
+        <m.div
           aria-hidden
           initial={{ opacity: 0, scale: 0.6 }}
           animate={dealt ? { opacity: 1, scale: 1 } : {}}
@@ -233,7 +233,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
               ? deckTarget(pos, n, out[i])
               : { x: 0, y: 80, scale: 0.9, rotate: 0, opacity: 0 };
             return (
-              <motion.div
+              <m.div
                 key={card.src + i}
                 initial={false}
                 animate={target}
@@ -280,14 +280,14 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
                   loading={i === 0 ? "eager" : undefined}
                   className="pointer-events-none select-none object-cover"
                 />
-              </motion.div>
+              </m.div>
             );
           })}
         </div>
       </div>
 
       {/* Controls — centred so the floating contact buttons never cover them */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         animate={dealt ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
@@ -308,7 +308,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
             >
               {i < index && <span className="absolute inset-0 rounded-full bg-brand-dark/40" />}
               {i === index && (
-                <motion.span
+                <m.span
                   key={`${index}-${autoplay && !held}`}
                   className="absolute inset-y-0 left-0 rounded-full bg-brand"
                   initial={{ width: autoplay && !held ? "0%" : "100%" }}
@@ -325,7 +325,7 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
             { step: -1, label: "Previous photo", Icon: ArrowLeft },
             { step: 1, label: "Next photo", Icon: ArrowRight },
           ].map(({ step, label, Icon }) => (
-            <motion.button
+            <m.button
               key={step}
               type="button"
               whileTap={{ scale: 0.88 }}
@@ -340,12 +340,12 @@ function MobileDeck({ cards }: { cards: GalleryCard[] }) {
               }`}
             >
               <Icon className="h-4 w-4" />
-            </motion.button>
+            </m.button>
           ))}
           {/* position for screen readers only (no visible counter) */}
           <span className="sr-only" aria-live="polite">Photo {index + 1} of {n}</span>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -379,7 +379,7 @@ export function Results({
       />
 
       <div className="relative mx-auto max-w-3xl px-6 text-center">
-        <motion.span
+        <m.span
           initial={{ opacity: 0, y: reduce ? 0 : 14, scale: 0.9 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
           viewport={IN_VIEW}
@@ -388,8 +388,8 @@ export function Results({
         >
           <span className="h-1.5 w-1.5 rounded-full bg-brand" />
           Real results
-        </motion.span>
-        <motion.h2
+        </m.span>
+        <m.h2
           initial={{ opacity: 0, y: reduce ? 0 : 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={IN_VIEW}
@@ -401,7 +401,7 @@ export function Results({
             {titleTail}
             {/* hand-drawn underline */}
             <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full overflow-visible">
-              <motion.path
+              <m.path
                 d="M3 9 C 60 3, 140 3, 200 7 S 280 11, 297 5"
                 fill="none"
                 stroke="var(--color-brand)"
@@ -414,8 +414,8 @@ export function Results({
               />
             </svg>
           </span>
-        </motion.h2>
-        <motion.p
+        </m.h2>
+        <m.p
           initial={{ opacity: 0, y: reduce ? 0 : 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={IN_VIEW}
@@ -423,14 +423,14 @@ export function Results({
           className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed text-muted md:text-lg"
         >
           {sub}
-        </motion.p>
+        </m.p>
       </div>
 
       {/* Phones & tablets: swipe through one complete photo at a time */}
       <MobileDeck cards={cards} />
 
       {/* Laptop & desktop: fanned cards */}
-      <motion.div style={{ x: reduce ? 0 : parallaxX }} className="relative mt-4 hidden lg:block">
+      <m.div style={{ x: reduce ? 0 : parallaxX }} className="relative mt-4 hidden lg:block">
         <div
           ref={rowRef}
           onMouseLeave={() => setHovered(null)}
@@ -448,7 +448,7 @@ export function Results({
             />
           ))}
         </div>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

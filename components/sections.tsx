@@ -9,7 +9,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo, type Variants } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion, type PanInfo, type Variants } from "framer-motion";
 import {
   ArrowUpRight,
   Award,
@@ -42,6 +42,10 @@ import {
   WordReveal,
   IN_VIEW,
 } from "@/components/motion";
+import { EmailLink, EmailText } from "@/components/Email";
+import { MapEmbed } from "@/components/MapEmbed";
+import { track } from "@/lib/track";
+import { doctorPath, doctorSlug } from "@/lib/schema";
 import { Button, Eyebrow, SectionHeading, SmartImage, buttonClass } from "@/components/site";
 import {
   FAQS,
@@ -97,12 +101,12 @@ export function WhyUs() {
                     from="right"
                     className="group relative flex gap-4 rounded-2xl py-3.5 pr-3 transition-colors duration-300 hover:bg-white/60 md:gap-5"
                   >
-                    <motion.span
+                    <m.span
                       variants={whyIcon}
                       className="relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-brand-dark shadow-sm ring-4 ring-cream transition-colors duration-500 group-hover:bg-brand-dark group-hover:text-white"
                     >
                       <Icon className="h-5 w-5" />
-                    </motion.span>
+                    </m.span>
                     <div className="pt-0.5 transition-transform duration-500 group-hover:translate-x-1">
                       <h3 className="flex items-baseline gap-2.5 text-base font-semibold text-ink md:text-lg">
                         <span className="font-serif text-sm text-brand-dark/60">0{i + 1}</span>
@@ -163,7 +167,7 @@ export function KidsSection() {
             sub="We've designed SmileNest to be a place where children feel excited, not scared. Our gentle approach, friendly team and kid-friendly space turn check-ups into happy memories."
           />
           {/* Points fade in from the right, one after another */}
-          <motion.ul
+          <m.ul
             className="mt-7 flex flex-wrap gap-2 md:mt-9"
             initial={reduce ? false : "hidden"}
             whileInView="show"
@@ -171,21 +175,21 @@ export function KidsSection() {
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.22, delayChildren: 0.1 } } }}
           >
             {KIDS_POINTS.map((p) => (
-              <motion.li
+              <m.li
                 key={p}
                 variants={kidsPoint}
                 className="flex items-center gap-2 rounded-full bg-white/80 py-2 pl-2 pr-4 text-sm font-medium text-ink shadow-sm backdrop-blur"
               >
-                <motion.span
+                <m.span
                   variants={kidsCheck}
                   className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-white"
                 >
                   <Check className="h-3.5 w-3.5" />
-                </motion.span>
+                </m.span>
                 {p}
-              </motion.li>
+              </m.li>
             ))}
-          </motion.ul>
+          </m.ul>
           <Reveal delay={0.3}>
             <div className="mt-8 md:mt-10">
               <Button href="/services/pediatric-dentistry">Kids&apos; dentistry</Button>
@@ -194,7 +198,7 @@ export function KidsSection() {
         </div>
 
         <div className="relative mx-2 sm:mx-8 lg:mx-0">
-          <motion.div
+          <m.div
             initial={{ rotate: -6, opacity: 0, y: 40 }}
             whileInView={{ rotate: -2, opacity: 1, y: 0 }}
             whileHover={{ rotate: 0, scale: 1.02 }}
@@ -203,8 +207,8 @@ export function KidsSection() {
             className="relative aspect-[4/3.6] overflow-hidden rounded-[32px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:rounded-[40px]"
           >
             <SmartImage src={IMG.kids} alt="Happy child at SmileNest kids dental clinic in Whitefield" sizes="(min-width:1024px) 45vw, 92vw" />
-          </motion.div>
-          <motion.span
+          </m.div>
+          <m.span
             aria-hidden
             initial={{ scale: 0, rotate: -40 }}
             whileInView={{ scale: 1, rotate: 0 }}
@@ -213,7 +217,7 @@ export function KidsSection() {
             className="absolute -right-3 -top-4 grid h-16 w-16 place-items-center rounded-full bg-gold text-white shadow-xl md:-right-6 md:h-20 md:w-20"
           >
             <Sparkles className="h-7 w-7 md:h-8 md:w-8" />
-          </motion.span>
+          </m.span>
         </div>
       </div>
     </section>
@@ -252,7 +256,7 @@ export function ProcessSteps() {
           <ScrollLine axis="x" className="left-7 right-7 top-7 hidden h-px lg:block" />
           {PROCESS.map((p, i) => (
             <Reveal as="li" key={p.title} delay={i * 0.12} from="up" className="relative flex gap-5 lg:block">
-              <motion.span
+              <m.span
                 initial={{ scale: 0.6, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={IN_VIEW}
@@ -260,7 +264,7 @@ export function ProcessSteps() {
                 className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-full border border-white/25 bg-[#8a3410] font-serif text-xl text-peach shadow-[0_0_0_6px_rgba(124,45,11,0.9)] transition-transform duration-500 hover:scale-110"
               >
                 0{i + 1}
-              </motion.span>
+              </m.span>
               <div className="lg:mt-6">
                 <h3 className="text-lg font-semibold text-white md:text-xl">{p.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-white/65">{p.text}</p>
@@ -354,7 +358,7 @@ export function TestimonialCarousel() {
                 ”
               </span>
               <AnimatePresence mode="wait" initial={false} custom={dir}>
-                <motion.figure
+                <m.figure
                   key={i}
                   custom={dir}
                   initial={{ opacity: 0, x: reduce ? 0 : dir * 60 }}
@@ -383,12 +387,12 @@ export function TestimonialCarousel() {
                       <span className="block text-sm text-muted">{t.treatment}</span>
                     </span>
                   </figcaption>
-                </motion.figure>
+                </m.figure>
               </AnimatePresence>
               {/* autoplay progress */}
               {!reduce && (
                 <div className="absolute inset-x-0 bottom-0 h-1 bg-ink/5">
-                  <motion.div
+                  <m.div
                     key={`${i}-${paused}`}
                     className="h-full origin-left bg-brand"
                     initial={{ scaleX: 0 }}
@@ -486,13 +490,13 @@ export function FAQAccordion({
 }) {
   const [open, setOpen] = useState<number | null>(0);
   const list = limit ? items.slice(0, limit) : items;
-  // Questions sit one level below the nearest heading: h4 under a group title (h3), otherwise h3.
-  const Q = title ? "h4" : "h3";
+  // Questions sit one level below the nearest heading: h3 under a group title (h2) or a section heading (h2).
+  const Q = "h3";
   return (
     <div id={id} className="mx-auto max-w-3xl scroll-mt-36">
       {title && (
         <Reveal from="left" y={20}>
-          <h3 className="mb-5 font-serif text-2xl text-ink md:text-3xl">{title}</h3>
+          <h2 className="mb-5 font-serif text-2xl text-ink md:text-3xl">{title}</h2>
         </Reveal>
       )}
       <Stagger className="space-y-3" gap={0.06}>
@@ -516,17 +520,17 @@ export function FAQAccordion({
                   className="flex min-h-16 w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand md:px-7 md:py-5"
                 >
                   <span className="text-base font-semibold text-ink md:text-lg">{f.q}</span>
-                  <motion.span
+                  <m.span
                     animate={{ rotate: isOpen ? 135 : 0 }}
                     transition={{ duration: 0.4, ease: EASE }}
                     className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-300 ${isOpen ? "bg-brand-dark text-white" : "bg-cream text-ink"}`}
                   >
                     <Plus className="h-4 w-4" />
-                  </motion.span>
+                  </m.span>
                 </button>
               </Q>
               {/* Answers stay in the HTML when closed, so search engines and answer engines can read every one. */}
-              <motion.div
+              <m.div
                 id={panelId}
                 initial={false}
                 animate={isOpen ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
@@ -536,7 +540,7 @@ export function FAQAccordion({
                 inert={!isOpen}
               >
                 <p className="px-5 pb-6 leading-relaxed text-muted md:px-7">{f.a}</p>
-              </motion.div>
+              </m.div>
             </StaggerItem>
           );
         })}
@@ -711,14 +715,15 @@ export function AboutStory() {
    Team — editorial rows, bios always visible (no hover needed on phones)
    --------------------------------------------------------------------- */
 
-export function TeamGrid() {
+export function TeamGrid({ heading = "h3" }: { heading?: "h2" | "h3" }) {
+  const H = heading;
   return (
     <section className="px-5 py-16 md:px-8 md:py-24">
       <div className="mx-auto max-w-6xl space-y-16 md:space-y-24">
         {TEAM.map((d, i) => {
           const flip = i % 2 === 1;
           return (
-            <article key={d.name} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+            <article key={d.name} id={doctorSlug(d.name)} className="scroll-mt-28 grid items-center gap-8 md:grid-cols-2 md:gap-14">
               <div className={`relative ${flip ? "md:order-2" : ""}`}>
                 <ClipReveal
                   from={flip ? "right" : "left"}
@@ -742,7 +747,7 @@ export function TeamGrid() {
               <div>
                 <Reveal from={flip ? "left" : "right"} y={40}>
                   <span className="inline-flex rounded-full bg-peach/60 px-3 py-1 text-xs font-semibold text-brand-dark">{d.qual}</span>
-                  <h3 className="mt-4 font-serif text-3xl leading-tight text-ink md:text-5xl">{d.name}</h3>
+                  <H className="mt-4 font-serif text-3xl leading-tight text-ink md:text-5xl">{d.name}</H>
                   <p className="mt-2 text-lg font-medium text-brand-dark">{d.role}</p>
                   <p className="mt-5 text-base leading-relaxed text-muted md:text-lg">{d.bio}</p>
                 </Reveal>
@@ -757,6 +762,12 @@ export function TeamGrid() {
                   <blockquote className="mt-7 border-l-2 border-brand pl-5 font-serif text-lg italic leading-relaxed text-ink/85 md:text-xl">
                     &ldquo;{d.quote}&rdquo;
                   </blockquote>
+                  <Link
+                    href={doctorPath(d)}
+                    className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-dark underline-offset-4 hover:underline"
+                  >
+                    View {d.name}&rsquo;s full profile <ArrowUpRight className="h-4 w-4" aria-hidden />
+                  </Link>
                 </Reveal>
               </div>
             </article>
@@ -838,7 +849,7 @@ export function PhotoGrid() {
 
       <AnimatePresence>
         {active !== null && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -848,7 +859,7 @@ export function PhotoGrid() {
             aria-modal="true"
             aria-label={photos[active].alt}
           >
-            <motion.div
+            <m.div
               key={active}
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -865,7 +876,7 @@ export function PhotoGrid() {
               onClick={(e) => e.stopPropagation()}
             >
               <SmartImage src={photos[active].src} alt={photos[active].alt} sizes="90vw" />
-            </motion.div>
+            </m.div>
             <p className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-4 py-2 text-sm text-white tabular-nums">
               {active + 1} / {photos.length}
             </p>
@@ -891,7 +902,7 @@ export function PhotoGrid() {
             >
               <X className="h-5 w-5" />
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>
@@ -938,6 +949,7 @@ export function ContactSection() {
       .join("\n");
 
     window.open(WHATSAPP_LINK(text), "_blank", "noopener,noreferrer");
+    track("generate_lead", { form: "contact_page", treatment: treatment || "General check-up" });
     setState("sent");
     e.currentTarget.reset();
   }
@@ -948,7 +960,7 @@ export function ContactSection() {
   const tiles = [
     { Icon: Phone, label: "Call us", value: SITE.phone, href: SITE.phoneHref },
     { Icon: MessageCircle, label: "WhatsApp", value: "Chat with the front desk", href: WHATSAPP_LINK() },
-    { Icon: Mail, label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
+    { Icon: Mail, label: "Email", value: "", href: "", email: true },
     { Icon: Navigation, label: "Directions", value: "Open in Google Maps", href: SITE.mapLink },
   ];
 
@@ -958,8 +970,19 @@ export function ContactSection() {
         {/* Quick contact — first on phones, right column on desktop */}
         <div className="flex flex-col gap-3 lg:order-2 lg:gap-4">
           <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4" gap={0.07}>
-            {tiles.map(({ Icon, label, value, href }) => (
+            {tiles.map(({ Icon, label, value, href, email }) => (
               <StaggerItem key={label} from="right">
+                {email ? (
+                  <EmailLink className="group flex h-full flex-col gap-3 rounded-[22px] bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:flex-row sm:items-center md:p-6">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-peach/50 text-brand-dark transition-all duration-500 group-hover:rotate-[-8deg] group-hover:bg-brand group-hover:text-white md:h-12 md:w-12">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs text-muted md:text-sm">{label}</span>
+                      <EmailText className="block break-words text-sm font-semibold text-ink md:text-base" />
+                    </span>
+                  </EmailLink>
+                ) : (
                 <a
                   href={href}
                   target={href.startsWith("http") ? "_blank" : undefined}
@@ -974,6 +997,7 @@ export function ContactSection() {
                     <span className="block break-words text-sm font-semibold text-ink md:text-base">{value}</span>
                   </span>
                 </a>
+                )}
               </StaggerItem>
             ))}
           </Stagger>
@@ -1078,7 +1102,7 @@ export function ContactSection() {
 
             <AnimatePresence>
               {state === "sent" && (
-                <motion.p
+                <m.p
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -1089,7 +1113,7 @@ export function ContactSection() {
                   <a href={SITE.phoneHref} className="font-semibold underline">
                     {SITE.phone}
                   </a>
-                </motion.p>
+                </m.p>
               )}
             </AnimatePresence>
           </form>
@@ -1098,13 +1122,7 @@ export function ContactSection() {
 
       <ClipReveal from="up" zoom={false} className="mx-auto mt-6 max-w-7xl md:mt-8">
         <div className="relative overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)] md:rounded-[36px]">
-          <iframe
-            title={`Map to ${SITE.name}`}
-            src={SITE.mapEmbed}
-            className="h-[320px] w-full border-0 grayscale-[30%] md:h-[440px]"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+          <MapEmbed title={`Map to ${SITE.name}`} className="h-[320px] w-full grayscale-[30%] md:h-[440px]" />
           <a
             href={SITE.mapLink}
             target="_blank"
@@ -1159,7 +1177,7 @@ export function FAQTopics({ groups }: { groups: { id: string; title: string }[] 
               className={`relative flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${current === g.id ? "text-white" : "bg-white text-ink/80 hover:text-ink"}`}
             >
               {current === g.id && (
-                <motion.span layoutId="faq-topic" className="absolute inset-0 rounded-full bg-brand-dark" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                <m.span layoutId="faq-topic" className="absolute inset-0 rounded-full bg-brand-dark" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
               )}
               <span className="relative">{g.title}</span>
             </a>

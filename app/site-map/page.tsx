@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/site";
 import { Reveal } from "@/components/motion";
-import { SERVICES, SITE } from "@/lib/data";
+import { SERVICES, SITE, TEAM } from "@/lib/data";
+import { LOCATION_LINKS } from "@/lib/content/location-list";
+import { doctorPath } from "@/lib/schema";
 import { sitemapCategories, sitemapPosts } from "@/lib/cms/public";
 
 /* Human-readable site map — every page on one screen, for visitors (the
@@ -13,8 +15,9 @@ import { sitemapCategories, sitemapPosts } from "@/lib/cms/public";
 export const revalidate = 60;
 
 export const metadata: Metadata = pageMeta({
-  title: "Site Map",
-  description: `All pages on the ${SITE.name} website — dental treatments, our dentists, patient results, FAQs and dental health articles.`,
+  title: "Site Map: All Pages & Dental Treatments",
+  description:
+    "All pages on the SmileNest Dental Clinic website: dental treatments in Whitefield, our dentists, areas we serve, patient results, FAQs and dental articles.",
   path: "/site-map",
 });
 
@@ -28,8 +31,10 @@ const MAIN = [
   { href: "/faq", label: "FAQs" },
   { href: "/blog", label: "Dental health blog" },
   { href: "/contact", label: "Contact & directions" },
-  { href: "/dentist-in-whitefield", label: "Dentist in Whitefield" },
 ];
+
+const DOCTORS = TEAM.map((d) => ({ href: doctorPath(d), label: `${d.name}, ${d.role}` }));
+const AREAS = LOCATION_LINKS.map((l) => ({ href: l.href, label: `Dentist in ${l.name}` }));
 
 const CATEGORIES = ["Preventive", "Restorative", "Cosmetic", "Specialist"] as const;
 
@@ -78,6 +83,14 @@ export default async function SiteMapPage() {
         <div className="mx-auto grid max-w-7xl gap-5 md:grid-cols-2 lg:grid-cols-3">
           <Group title="Main pages">
             <LinkList items={MAIN} />
+          </Group>
+
+          <Group title="Our dentists">
+            <LinkList items={DOCTORS} />
+          </Group>
+
+          <Group title="Areas we serve">
+            <LinkList items={AREAS} />
           </Group>
 
           {CATEGORIES.map((cat, i) => {

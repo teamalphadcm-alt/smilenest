@@ -8,7 +8,7 @@ import { SERVICES } from "@/lib/data";
 export const metadata: Metadata = pageMeta({
   title: "Dental Services in Whitefield, Bengaluru",
   description:
-    "14 dental services in Whitefield, Bengaluru: general dentistry, teeth cleaning, dental implants, cosmetic and laser dentistry, oral surgery, dentures, crown & bridges, root canal, teeth whitening, periodontics, pediatric dentistry, orthodontics and full mouth rehabilitation.",
+    "14 dental services in Whitefield, Bengaluru: check-ups, cleaning, implants, root canals, braces, whitening, laser and gum care, dentures and kids' dentistry.",
   path: "/services",
 });
 

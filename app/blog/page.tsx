@@ -14,14 +14,14 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   // Category pages are real landing pages with their own title; an unknown category isn't.
   const meta = cat
     ? pageMeta({
-        title: `${cat.name} — Dental Articles from Whitefield Dentists`,
+        title: `${cat.name}: Dental Tips from Whitefield Dentists`,
         description: `${cat.name} articles from the specialist dentists at SmileNest Dental Clinic, Whitefield, Bengaluru: practical advice, treatment guides and answers to common questions.`,
         path: `/blog?category=${encodeURIComponent(cat.slug)}`,
       })
     : pageMeta({
-        title: "Dental Health Blog — Tips from Whitefield Dentists",
+        title: "Dental Health Blog by Whitefield Dentists",
         description:
-          "Dental care tips and treatment guides from the specialists at SmileNest Dental Clinic, Whitefield, Bengaluru — implants, root canals, gum health, kids' teeth and more.",
+          "Dental care tips and treatment guides from the specialists at SmileNest, Whitefield, Bengaluru: implants, root canals, gum health, kids' teeth and more.",
         path: "/blog",
       });
   // Search results, tag filters, deep pages and unknown categories shouldn't compete with the main listing.
@@ -69,6 +69,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <>
       {/* Visible hero removed; keep one page heading for search engines and screen readers. */}
       <h1 className="sr-only">SmileNest blog — dental health tips from Whitefield dentists</h1>
+      <h2 className="sr-only">Latest dental health articles</h2>
       <BlogList
         posts={posts}
         categories={categories.map((c) => ({ name: c.name, slug: c.slug, count: c._count.posts }))}

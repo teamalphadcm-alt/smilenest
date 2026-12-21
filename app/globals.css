@@ -392,6 +392,35 @@ button {
   from { transform: scale(1.18); }
   to { transform: none; }
 }
+/* Page-header photo: slow zoom-out only (keeps it the full size from the first frame for LCP) */
+.hero-zoom {
+  animation: clip-zoom 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom { animation: none; }
+}
+/* Home hero tooth (components/home/Hero.tsx — ToothStage) */
+@keyframes tooth-glow-in {
+  from { opacity: 0; scale: 0.6; }
+}
+@keyframes tooth-fade-in {
+  from { opacity: 0; }
+}
+@keyframes tooth-enter {
+  from { opacity: 0; transform: translateY(70px) scale(0.8); }
+}
+@keyframes tooth-float {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-18px) rotate(1.2deg); }
+}
+.tooth-glow-in { animation: tooth-glow-in 1.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tooth-fade-in { animation: tooth-fade-in 1.4s ease 0.6s both; }
+.tooth-enter { animation: tooth-enter 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+.tooth-float { animation: tooth-float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tooth-glow-in, .tooth-enter, .tooth-float { animation: none; }
+  .tooth-fade-in { animation-duration: 0.3s; animation-delay: 0s; }
+}
 /* Reveal / WordReveal on page load (components/motion.tsx) */
 @keyframes reveal-in {
   from {

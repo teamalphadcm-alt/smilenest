@@ -6,10 +6,10 @@ import { abs, ldJson, pageMeta, webPageLd } from "@/lib/seo";
 import { GALLERY, GALLERY_PHOTOS } from "@/lib/data";
 
 export const metadata: Metadata = pageMeta({
-  title: "Smile Results & Clinic Gallery",
-  description: "See smile results from SmileNest Dental Clinic, Whitefield, and take a look inside our modern, family-friendly clinic at Nallurhalli Circle, Bengaluru.",
+  title: "Smile Results & Clinic Gallery, Whitefield",
+  description:
+    "See smile results from SmileNest Dental Clinic, Whitefield, and look inside our modern, family-friendly clinic at Nallurhalli Circle, Bengaluru.",
   path: "/results",
-  image: "/images/results/result-1.jpg",
   imageAlt: "Smile result at SmileNest Dental Clinic",
 });
 

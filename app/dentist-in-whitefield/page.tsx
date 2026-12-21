@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { MapEmbed } from "@/components/MapEmbed";
 import { CTABanner, FAQAccordion, TeamGrid } from "@/components/sections";
+import { LOCATION_LINKS } from "@/lib/content/location-list";
 import { PageHero, Reveal, SectionHeading } from "@/components/site";
 import { AREAS_SERVED, IMG, SERVICES, SITE, TEAM, WHATSAPP_LINK } from "@/lib/data";
 import { LD_ID, abs, faqLd, ldJson, pageMeta, webPageLd } from "@/lib/seo";
 
 /* Location landing page for Whitefield. Only verified clinic details from
    lib/data.ts are used: the address, hours, phone, doctors, services and the
-   clinic's stated service area (AREAS_SERVED). To add a neighbourhood, add
-   it to AREAS_SERVED — don't create separate thin pages per area. */
+   clinic's stated service area (AREAS_SERVED). Other areas have their own
+   data-driven pages (app/[location], copy in lib/content/locations.ts). */
 
 export const metadata: Metadata = pageMeta({
-  title: "Dentist in Whitefield, Bengaluru — Open 7 Days",
-  description: `Looking for a dentist in Whitefield? ${SITE.name} at Nallurhalli Circle, Palm Meadows is open every day, 10 AM – 8 PM, with specialist (MDS) dentists. Convenient for ITPL, Brookefield, Hoodi, Kundalahalli and Varthur.`,
+  title: "Dentist in Whitefield, Bengaluru: Open 7 Days",
+  description:
+    "Looking for a dentist in Whitefield? SmileNest at Nallurhalli Circle, Palm Meadows is open daily, 10 AM–8 PM, with specialist MDS dentists. Book a visit.",
   path: "/dentist-in-whitefield",
-  image: IMG.clinic,
   imageAlt: `${SITE.name}, Whitefield, Bengaluru`,
 });
 
@@ -46,7 +48,7 @@ const FAQ = [
   },
   {
     q: "How do I book an appointment?",
-    a: `Call or WhatsApp ${SITE.phone}, email ${SITE.email}, or send your details through the contact page. For severe pain, swelling or a broken tooth, call us so we can prioritise you.`,
+    a: `Call or WhatsApp ${SITE.phone}, email us, or send your details through the contact page. For severe pain, swelling or a broken tooth, call us so we can prioritise you.`,
   },
 ];
 
@@ -131,13 +133,7 @@ export default function WhitefieldPage() {
             </a>
           </Reveal>
           <Reveal delay={0.1} className="overflow-hidden rounded-[28px] shadow-[0_30px_70px_-35px_rgba(0,0,0,0.3)]">
-            <iframe
-              title={`Map to ${SITE.name}, Whitefield`}
-              src={SITE.mapEmbed}
-              className="h-full min-h-[320px] w-full border-0 lg:min-h-[460px]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
+            <MapEmbed title={`Map to ${SITE.name}, Whitefield`} className="h-full min-h-[320px] w-full lg:min-h-[460px]" />
           </Reveal>
         </div>
       </section>
@@ -152,11 +148,21 @@ export default function WhitefieldPage() {
             Our clinic at Nallurhalli Circle is easy to reach from across Whitefield, including these neighbourhoods:
           </p>
           <ul className="mt-6 flex flex-wrap gap-2.5">
-            {AREAS_SERVED.map((a) => (
-              <li key={a} className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink ring-1 ring-ink/10">
-                {a}
-              </li>
-            ))}
+            {AREAS_SERVED.map((a) => {
+              const page = LOCATION_LINKS.find((l) => l.name === a && l.slug !== "whitefield");
+              const cls = "inline-flex min-h-11 items-center rounded-full bg-white px-4 text-sm font-medium text-ink ring-1 ring-ink/10";
+              return (
+                <li key={a}>
+                  {page ? (
+                    <Link href={page.href} className={`${cls} hover:text-brand-dark`}>
+                      Dentist in {a}
+                    </Link>
+                  ) : (
+                    <span className={cls}>{a}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <p className="mt-6 max-w-3xl leading-relaxed text-muted">
             Treatments such as root canals, braces and implants need a few visits, so a clinic close to home or work makes a real difference — and

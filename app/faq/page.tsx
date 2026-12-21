@@ -5,8 +5,9 @@ import { FAQS, SERVICES } from "@/lib/data";
 import { ldJson, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Dental FAQs — Treatments, Costs & Appointments",
-  description: "Clear answers to common dental questions — root canals, implants, braces, whitening, gum disease, kids' dental visits and emergencies — from SmileNest Dental Clinic, Whitefield, Bengaluru.",
+  title: "Dental FAQs: Treatments, Costs & Appointments",
+  description:
+    "Answers to common dental questions on root canals, implants, braces, whitening, gum disease, kids' visits and emergencies from SmileNest, Whitefield.",
   path: "/faq",
 });
 

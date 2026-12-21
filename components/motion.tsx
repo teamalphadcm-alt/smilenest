@@ -10,7 +10,7 @@
    ===================================================================== */
 
 import {
-  motion,
+  m,
   useInView,
   useReducedMotion,
   useScroll,
@@ -104,7 +104,7 @@ export function Reveal({
       </Plain>
     );
   }
-  const Tag = motion[as];
+  const Tag = m[as];
   return (
     <Tag
       className={className}
@@ -193,7 +193,7 @@ export function StaggerItem({
     setDelay(d);
   }, [inView, delay, clock]);
 
-  const Tag = motion[as];
+  const Tag = m[as];
   const d = reduce ? 0 : (delay ?? 0);
   // Named states, so nested elements with their own variants follow along.
   const variants: Variants = {
@@ -243,9 +243,9 @@ function splitWords(node: ReactNode, key = "w", css?: WordClock): ReactNode {
               {part}
             </span>
           ) : (
-            <motion.span className="inline-block will-change-transform" variants={wordVariant}>
+            <m.span className="inline-block will-change-transform" variants={wordVariant}>
               {part}
-            </motion.span>
+            </m.span>
           )}
         </span>
       ),
@@ -298,7 +298,7 @@ export function WordReveal({
   animateOnMount?: boolean;
 }) {
   const reduce = useReducedMotion();
-  const Tag = motion[as];
+  const Tag = m[as];
   if (reduce) {
     const Plain = as as ElementType;
     return <Plain className={className}>{children}</Plain>;
@@ -385,17 +385,17 @@ export function ClipReveal({
   };
   const trigger = onMount ? { animate: "show" } : { whileInView: "show", viewport: VIEWPORT };
   return (
-    <motion.div className={className} initial="hidden" {...trigger}>
-      <motion.div className="relative h-full w-full" variants={clip}>
+    <m.div className={className} initial="hidden" {...trigger}>
+      <m.div className="relative h-full w-full" variants={clip}>
         {zoom ? (
-          <motion.div className="absolute inset-0" variants={scale}>
+          <m.div className="absolute inset-0" variants={scale}>
             {children}
-          </motion.div>
+          </m.div>
         ) : (
           children
         )}
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 
@@ -418,9 +418,9 @@ export function Parallax({
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], [speed / 2, -speed / 2]);
   return (
-    <motion.div ref={ref} className={className} style={reduce ? undefined : { y }}>
+    <m.div ref={ref} className={className} style={reduce ? undefined : { y }}>
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -447,7 +447,7 @@ export function ScrollLine({
   return (
     <div ref={ref} aria-hidden className={`pointer-events-none absolute ${className}`}>
       <div className="h-full w-full bg-current opacity-20" />
-      <motion.div className="absolute inset-0 bg-current" style={style} />
+      <m.div className="absolute inset-0 bg-current" style={style} />
     </div>
   );
 }

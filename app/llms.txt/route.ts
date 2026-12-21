@@ -1,6 +1,8 @@
 import { AREAS_SERVED, FAQS, SERVICES, SITE, TEAM, WHY_US } from "@/lib/data";
 import { sitemapPosts } from "@/lib/cms/public";
 import { SITE_DESCRIPTION } from "@/lib/seo";
+import { LOCATIONS } from "@/lib/content/locations";
+import { doctorPath } from "@/lib/schema";
 
 /* /llms.txt — a plain-Markdown summary of the clinic for AI assistants and
    answer engines (https://llmstxt.org). Generated from lib/data.ts and the
@@ -38,7 +40,8 @@ export async function GET() {
     "## Dentists",
     "",
     ...TEAM.map((d) => `- ${d.name} (${d.qual}) — ${d.role}. Special interests: ${d.specialities.join(", ")}.`),
-    `- Profiles: ${u("/team")}`,
+    ...TEAM.map((d) => `- Profile of ${d.name}: ${u(doctorPath(d))}`),
+    `- All dentists: ${u("/team")}`,
     "",
     "## What makes the clinic different",
     "",
@@ -64,6 +67,11 @@ export async function GET() {
     `- [Contact & directions](${u("/contact")})`,
     `- [Dentist in Whitefield — location, hours, nearby areas](${u("/dentist-in-whitefield")})`,
     `- [Dental health blog](${u("/blog")})`,
+    "",
+    "## Areas served (location pages)",
+    "",
+    `- [Dentist in Whitefield](${u("/dentist-in-whitefield")})`,
+    ...LOCATIONS.map((l) => `- [${l.title}](${u(`/dentist-in-${l.slug}`)}): ${l.distance}.`),
     "",
     "## Common questions",
     "",

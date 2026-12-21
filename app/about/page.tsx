@@ -6,10 +6,10 @@ import { IMG } from "@/lib/data";
 import { ldJson, pageMeta, webPageLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "About SmileNest — Family Dental Clinic in Whitefield",
-  description: "SmileNest is a family dental clinic at Nallurhalli Circle, Whitefield, Bengaluru, founded by specialist dentists Dr. Moumita Chakraborty and Dr. Urvashi Singh — where dental care feels like coming home.",
+  title: "About Our Family Dental Clinic in Whitefield",
+  description:
+    "Meet SmileNest, a family dental clinic at Nallurhalli Circle, Whitefield, founded by specialist dentists Dr. Moumita Chakraborty and Dr. Urvashi Singh.",
   path: "/about",
-  image: "/images/clinic/clinic-interior.jpg",
   imageAlt: "Inside SmileNest Dental Clinic, Whitefield",
 });
 

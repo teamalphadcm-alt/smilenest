@@ -6,7 +6,7 @@
    ===================================================================== */
 
 import Link from "next/link";
-import { AnimatePresence, motion, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, m, useInView, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowUpRight, CalendarCheck, Clock, Phone, Sparkles, Stethoscope } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ServiceThumb } from "@/components/ServiceThumb";
@@ -15,6 +15,7 @@ import { CTABanner, FAQAccordion } from "@/components/sections";
 import { Button, Eyebrow, PageHero, SectionHeading, SmartImage, buttonClass, openEnquiry } from "@/components/site";
 import { FEATURED_SERVICES, SERVICES, SITE, TEAM, type Service } from "@/lib/data";
 import type { PostSummary } from "@/lib/blog-types";
+import { doctorPath } from "@/lib/schema";
 
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -123,7 +124,7 @@ export function ServicesGrid({
                     </span>
                     <AnimatePresence initial={false}>
                       {on && (
-                        <motion.span
+                        <m.span
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -131,12 +132,12 @@ export function ServicesGrid({
                           className="block overflow-hidden pl-12"
                         >
                           <span className="block pt-1.5 text-sm text-white/65">{svc.short}</span>
-                        </motion.span>
+                        </m.span>
                       )}
                     </AnimatePresence>
                     {/* timer: fills while this service is highlighted */}
                     {on && (
-                      <motion.span
+                      <m.span
                         key={`${active}-${cycling}`}
                         aria-hidden
                         className="absolute -bottom-px left-0 h-0.5 origin-left bg-brand"
@@ -155,7 +156,7 @@ export function ServicesGrid({
             <div className="sticky top-28">
               <ClipReveal from="right" className="relative aspect-square overflow-hidden rounded-[32px] bg-ember shadow-[0_40px_80px_-35px_rgba(0,0,0,0.7)] ring-1 ring-white/10">
                 <AnimatePresence initial={false}>
-                  <motion.div
+                  <m.div
                     key={s.slug}
                     className="absolute inset-0"
                     initial={{ clipPath: "inset(100% 0% 0% 0%)", scale: 1.12 }}
@@ -166,14 +167,14 @@ export function ServicesGrid({
                     <div className="animate-kenburns absolute inset-0">
                       <SmartImage src={s.image} alt={`${s.name} at SmileNest Dental Clinic, Whitefield`} sizes="40vw" />
                     </div>
-                  </motion.div>
+                  </m.div>
                 </AnimatePresence>
                 <div className="absolute inset-0 bg-gradient-to-t from-ember/90 via-ember/10 to-transparent" />
                 <span className="absolute left-5 top-5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-ink">
                   {s.category}
                 </span>
                 <AnimatePresence mode="wait">
-                  <motion.div
+                  <m.div
                     key={s.slug}
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -191,7 +192,7 @@ export function ServicesGrid({
                     >
                       Explore <ArrowUpRight className="h-4 w-4" />
                     </Link>
-                  </motion.div>
+                  </m.div>
                 </AnimatePresence>
               </ClipReveal>
             </div>
@@ -273,24 +274,23 @@ function ServiceStage({ services }: { services: Service[] }) {
   return (
     <div ref={wrapRef} className="relative lg:hidden">
       {/* Stage card */}
-      <motion.div
+      <m.div
         initial={reduce ? false : { clipPath: "inset(12% 8% 12% 8% round 32px)", opacity: 0 }}
         whileInView={{ clipPath: "inset(0% 0% 0% 0% round 30px)", opacity: 1 }}
         viewport={IN_VIEW}
         transition={{ duration: 1, ease: EASE }}
         className="mx-5 md:mx-8"
       >
-        <motion.div
+        <m.div
           onPanEnd={(_, info) => {
             if (Math.abs(info.offset.x) < 50 || Math.abs(info.offset.y) > Math.abs(info.offset.x)) return;
             step(info.offset.x < 0 ? 1 : -1);
           }}
-          style={{ touchAction: "pan-y" }}
-          className="relative aspect-[4/5] overflow-hidden rounded-[30px] bg-ember shadow-[0_40px_70px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:aspect-[16/12]"
+          className="relative aspect-[4/5] touch-pan-y overflow-hidden rounded-[30px] bg-ember shadow-[0_40px_70px_-30px_rgba(0,0,0,0.8)] ring-1 ring-white/10 sm:aspect-[16/12]"
         >
           {/* photo — wipes in from the side it's coming from */}
           <AnimatePresence initial={false} custom={dir}>
-            <motion.div
+            <m.div
               key={s.slug}
               custom={dir}
               className="absolute inset-0"
@@ -307,7 +307,7 @@ function ServiceStage({ services }: { services: Service[] }) {
               <div className="animate-kenburns absolute inset-0">
                 <SmartImage src={s.image} alt={`${s.name} at SmileNest Dental Clinic, Whitefield`} sizes="(min-width:768px) 90vw, 92vw" />
               </div>
-            </motion.div>
+            </m.div>
           </AnimatePresence>
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ember via-ember/35 to-ember/10" />
@@ -315,7 +315,7 @@ function ServiceStage({ services }: { services: Service[] }) {
           {/* top row */}
           <div className="absolute inset-x-4 top-4 flex items-center justify-between">
             <AnimatePresence mode="wait">
-              <motion.span
+              <m.span
                 key={s.category}
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -324,14 +324,14 @@ function ServiceStage({ services }: { services: Service[] }) {
                 className="rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-ink"
               >
                 {s.category}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
           </div>
 
           {/* copy */}
           <div className="absolute inset-x-5 bottom-6">
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={s.slug}
                 initial="hidden"
                 animate="show"
@@ -342,13 +342,13 @@ function ServiceStage({ services }: { services: Service[] }) {
                   out: { opacity: 0, y: -10, transition: { duration: 0.25 } },
                 }}
               >
-                <motion.h3 variants={stageLine} className="font-serif text-[30px] leading-[1.05] text-white">
+                <m.h3 variants={stageLine} className="font-serif text-[30px] leading-[1.05] text-white">
                   {s.name}
-                </motion.h3>
-                <motion.p variants={stageLine} className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/75">
+                </m.h3>
+                <m.p variants={stageLine} className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/75">
                   {s.short}
-                </motion.p>
-                <motion.div variants={stageLine} className="mt-5 flex items-center gap-3">
+                </m.p>
+                <m.div variants={stageLine} className="mt-5 flex items-center gap-3">
                   <Link
                     href={`/services/${s.slug}`}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand pl-5 pr-1.5 text-sm font-semibold text-ink shadow-[0_12px_26px_-12px_rgba(234,152,43,0.9)] active:scale-[0.97]"
@@ -358,14 +358,14 @@ function ServiceStage({ services }: { services: Service[] }) {
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </Link>
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             </AnimatePresence>
           </div>
 
           {/* autoplay timer */}
           <div className="absolute inset-x-0 bottom-0 h-1 bg-white/10">
-            <motion.div
+            <m.div
               key={`${active}-${cycling}`}
               className="h-full origin-left bg-brand"
               initial={{ scaleX: cycling ? 0 : 1 }}
@@ -373,11 +373,11 @@ function ServiceStage({ services }: { services: Service[] }) {
               transition={{ duration: cycling ? CYCLE_MS / 1000 : 0.3, ease: "linear" }}
             />
           </div>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
       {/* chip selector */}
-      <motion.div
+      <m.div
         ref={chipsRef}
         initial="hidden"
         whileInView="show"
@@ -390,7 +390,7 @@ function ServiceStage({ services }: { services: Service[] }) {
         {services.map((svc, i) => {
           const on = i === active;
           return (
-            <motion.button
+            <m.button
               key={svc.slug}
               type="button"
               role="tab"
@@ -406,21 +406,21 @@ function ServiceStage({ services }: { services: Service[] }) {
               }`}
             >
               {on && (
-                <motion.span
+                <m.span
                   layoutId="service-chip"
                   className="absolute inset-0 rounded-full bg-brand"
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
                 />
               )}
               <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20">
-                <SmartImage src={svc.image} alt="" sizes="32px" />
+                <SmartImage src={svc.image} alt="" decorative sizes="32px" />
               </span>
               <span className="relative whitespace-nowrap">{svc.name}</span>
-            </motion.button>
+            </m.button>
           );
         })}
         <span className="w-1 shrink-0" aria-hidden />
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -471,7 +471,7 @@ export function ServiceIndex() {
                 className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${cat === c ? "text-white" : "bg-white/70 text-ink hover:bg-white"}`}
               >
                 {cat === c && (
-                  <motion.span
+                  <m.span
                     layoutId="svc-filter"
                     className="absolute inset-0 rounded-full bg-brand-dark"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -484,10 +484,10 @@ export function ServiceIndex() {
           </div>
         </Reveal>
 
-        <motion.ul layout className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-10 md:gap-4 lg:grid-cols-3">
+        <m.ul layout className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-10 md:gap-4 lg:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((s, i) => (
-              <motion.li
+              <m.li
                 layout
                 key={s.slug}
                 initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -539,10 +539,10 @@ export function ServiceIndex() {
                     </span>
                   </span>
                 </Link>
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
-        </motion.ul>
+        </m.ul>
       </div>
     </section>
   );
@@ -579,7 +579,24 @@ export function ServicesMarquee() {
    Service detail page
    --------------------------------------------------------------------- */
 
-export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: PostSummary[] }) {
+export function ServiceDetail({
+  slug,
+  posts = [],
+  faqs,
+  overview,
+  details,
+  reviewed,
+}: {
+  slug: string;
+  posts?: PostSummary[];
+  /** All FAQs for the page (defaults to the service's own). */
+  faqs?: { q: string; a: string }[];
+  /** Server-rendered long-form sections (components/ServiceLongform.tsx). */
+  overview?: ReactNode;
+  details?: ReactNode;
+  /** "Medically reviewed by … · Updated …" line under the hero. */
+  reviewed?: ReactNode;
+}) {
   const s = SERVICES.find((x) => x.slug === slug);
   if (!s) return null;
   const related = [
@@ -594,7 +611,11 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
         eyebrow={s.category}
         crumb={s.name}
         parent={{ label: "Services", href: "/services" }}
-        title={s.name}
+        title={
+          <>
+            {s.name} <em className="text-brand-dark">in Whitefield</em>
+          </>
+        }
         sub={s.intro}
         image={s.image}
         imageAlt={`${s.name} at SmileNest Dental Clinic in Whitefield, Bengaluru`}
@@ -607,7 +628,10 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
             <Phone className="h-4 w-4" /> Call us
           </a>
         </div>
+        {reviewed && <div className="mt-5">{reviewed}</div>}
       </PageHero>
+
+      {overview}
 
       {/* Key facts bar */}
       <section className="relative z-10 -mt-4 px-4 md:-mt-8 md:px-8">
@@ -697,6 +721,8 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
         </div>
       </section>
 
+      {details}
+
       {doctors.length > 0 && (
         <section className="px-5 pt-16 md:px-8 md:pt-24">
           <div className="mx-auto max-w-5xl">
@@ -707,11 +733,11 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
               {doctors.map((d, i) => (
                 <Reveal key={d.name} delay={i * 0.08} from={i % 2 ? "right" : "left"}>
                   <Link
-                    href="/team"
+                    href={doctorPath(d)}
                     className="group flex items-center gap-4 rounded-[24px] bg-white p-3 pr-5 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl md:gap-5 md:p-4"
                   >
                     <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl md:h-24 md:w-24">
-                      <SmartImage src={d.image} alt={d.name} sizes="96px" className="object-top transition-transform duration-700 group-hover:scale-110" />
+                      <SmartImage src={d.image} alt={`${d.name}, ${d.role} at SmileNest Dental Clinic, Whitefield`} sizes="96px" className="object-top transition-transform duration-700 group-hover:scale-110" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-serif text-xl text-ink">{d.name}</span>
@@ -733,7 +759,7 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionHeading align="left" eyebrow="Good to know" title={<>{s.name}: <em className="text-brand-dark">common questions</em></>} />
           </div>
-          <FAQAccordion items={s.faqs} id={`${s.slug}-faq`} />
+          <FAQAccordion items={faqs ?? s.faqs} id={`${s.slug}-faq`} />
         </div>
       </section>
 
@@ -751,7 +777,7 @@ export function ServiceDetail({ slug, posts = [] }: { slug: string; posts?: Post
             <StaggerItem key={r.slug} from="right" className="w-[72vw] max-w-[320px] shrink-0 md:w-auto md:max-w-none">
               <Link href={`/services/${r.slug}`} className="group block overflow-hidden rounded-[26px] bg-white">
                 <span className="relative block aspect-[16/11] overflow-hidden">
-                  <SmartImage src={r.image} alt={r.name} sizes="(min-width:768px) 30vw, 72vw" className="transition-transform duration-700 group-hover:scale-110" />
+                  <SmartImage src={r.image} alt={`${r.name} treatment at SmileNest, Whitefield`} sizes="(min-width:768px) 30vw, 72vw" className="transition-transform duration-700 group-hover:scale-110" />
                 </span>
                 <span className="flex items-center justify-between gap-3 p-5">
                   <span>

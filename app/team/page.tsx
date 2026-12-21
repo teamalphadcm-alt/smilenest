@@ -5,8 +5,9 @@ import { LD_ID, doctorSlug, ldJson, pageMeta, webPageLd } from "@/lib/seo";
 import { TEAM } from "@/lib/data";
 
 export const metadata: Metadata = pageMeta({
-  title: "Our Dentists — Specialist MDS Doctors in Whitefield",
-  description: "Meet the dentists at SmileNest, Whitefield — Dr. Moumita Chakraborty (BDS, MDS), Maxillofacial Prosthodontist & Oral Implantologist, and Dr. Urvashi Singh (BDS, MDS), Periodontist & Dental Laser Specialist.",
+  title: "Our Dentists: Specialist MDS Doctors, Whitefield",
+  description:
+    "Meet SmileNest's dentists in Whitefield: Dr. Moumita Chakraborty, Prosthodontist & Implantologist, and Dr. Urvashi Singh, Periodontist & Laser Specialist.",
   path: "/team",
 });
 
@@ -23,7 +24,7 @@ export default function TeamPage() {
         title={<>The caring experts <em className="text-brand-dark">behind SmileNest</em></>}
         sub="Our founding dentists bring years of expertise, modern techniques and genuine compassion to every patient."
       />
-      <TeamGrid />
+      <TeamGrid heading="h2" />
       <WhyUs />
       <CTABanner title="Meet us in person." sub="Book a consultation with the specialist who suits your needs." />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(pageLd) }} />

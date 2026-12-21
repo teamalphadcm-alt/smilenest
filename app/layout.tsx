@@ -1,22 +1,32 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-import { EnquiryPopup } from "@/components/EnquiryPopup";
+import { Analytics } from "@/components/analytics/Analytics";
+import { JsonLd } from "@/components/JsonLd";
+import { LazyEnquiryPopup } from "@/components/LazyEnquiryPopup";
+import { MotionProvider } from "@/components/MotionProvider";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site";
-import { AREAS_SERVED, SITE } from "@/lib/data";
-import { SITE_DESCRIPTION, ldJson, siteGraphLd } from "@/lib/seo";
+import { SITE } from "@/lib/data";
+import { DEFAULT_OG_IMAGE, siteGraphLd } from "@/lib/seo";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
-const DESCRIPTION = SITE_DESCRIPTION;
+/* Homepage title (58 chars) and description (143 chars). Every other page
+   sets its own via pageMeta(); the template appends " | SmileNest". */
+const HOME_TITLE = "Dentist in Whitefield, Bengaluru | SmileNest Dental Clinic";
+const DESCRIPTION =
+  "Family & specialist dental clinic in Whitefield, Bengaluru. Implants, root canals, braces, whitening & kids' dentistry. Open 7 days. Book today.";
+
+const gscToken = process.env.NEXT_PUBLIC_GSC_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION;
+const bingToken = process.env.NEXT_PUBLIC_BING_VERIFICATION || process.env.BING_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.name}, ${SITE.address.area} | Family & Specialist Dentists`,
-    template: `%s | ${SITE.short} Dental Clinic`,
+    default: HOME_TITLE,
+    template: `%s | ${SITE.short}`,
   },
   description: DESCRIPTION,
   applicationName: SITE.name,
@@ -38,18 +48,19 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE.name,
     locale: "en_IN",
-    url: SITE.url,
-    title: `${SITE.name} — Where Every Smile Finds a Home`,
+    url: "/",
+    title: HOME_TITLE,
     description: DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: `${SITE.name} — Where Every Smile Finds a Home`, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: DESCRIPTION, images: [DEFAULT_OG_IMAGE.url] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
-  // Google Search Console: set GOOGLE_SITE_VERIFICATION (the content="…" value only) in the environment.
-  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+  // Search Console / Bing Webmaster verification: set the env vars to the content="…" value only.
+  ...(gscToken || bingToken
     ? {
         verification: {
-          ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
-          ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+          ...(gscToken ? { google: gscToken } : {}),
+          ...(bingToken ? { other: { "msvalidate.01": bingToken } } : {}),
         },
       }
     : {}),
@@ -60,7 +71,7 @@ export const viewport: Viewport = {
   themeColor: "#b54d16",
 };
 
-const jsonLd = siteGraphLd(AREAS_SERVED);
+const jsonLd = siteGraphLd();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -76,17 +87,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <SiteChrome>
-          <ScrollProgress />
-          <Navbar />
-        </SiteChrome>
-        <main id="main">{children}</main>
-        <SiteChrome>
-          <Footer />
-          <WhatsAppFab />
-          <EnquiryPopup />
-        </SiteChrome>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
+        <MotionProvider>
+          <SiteChrome>
+            <ScrollProgress />
+            <Navbar />
+          </SiteChrome>
+          <main id="main">{children}</main>
+          <SiteChrome>
+            <Footer />
+            <WhatsAppFab />
+            <LazyEnquiryPopup />
+          </SiteChrome>
+        </MotionProvider>
+        <JsonLd data={jsonLd} />
+        <Analytics />
       </body>
     </html>
   );

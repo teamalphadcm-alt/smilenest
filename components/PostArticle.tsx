@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, Phone, ShieldCheck } from "lucide-react";
+import { CalendarDays, Phone, ShieldCheck } from "lucide-react";
 import { MorePosts } from "@/components/blog";
 import { CTABanner } from "@/components/sections";
 import { ServiceThumb } from "@/components/ServiceThumb";
@@ -7,7 +7,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Eyebrow, Reveal, SmartImage } from "@/components/site";
 import { SERVICES, SITE, TEAM, WHATSAPP_LINK, getAuthor } from "@/lib/data";
 import { formatDate, type PostSummary } from "@/lib/blog-types";
-import { LD_ID, doctorSlug, faqLd as faqLdFor, ldJson } from "@/lib/seo";
+import { LD_ID, doctorPath, doctorSlug, faqLd as faqLdFor, ldJson } from "@/lib/seo";
 import { extractFaqs } from "@/lib/cms/faq";
 
 /* One blog article. Used by the public post page and by the admin
@@ -40,7 +40,9 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
   const author = getAuthor(p.authorName);
   const reviewer = p.reviewerName ? TEAM.find((d) => d.name === p.reviewerName) : undefined;
   const faqs = extractFaqs(p.content);
-  const services = SERVICES.filter((s) => p.relatedServices.includes(s.slug));
+  // Every article links to at least two treatments: its chosen ones, topped up with the most-requested services.
+  const chosen = SERVICES.filter((s) => p.relatedServices.includes(s.slug));
+  const services = chosen.length >= 2 ? chosen : [...chosen, ...SERVICES.filter((s) => s.featured && !chosen.includes(s))].slice(0, Math.max(2, chosen.length));
   const date = (p.publishAt ?? p.updatedAt).toISOString();
   const url = `${SITE.url}/blog/${p.slug}`;
   const updated = p.updatedAt.toISOString();
@@ -57,7 +59,7 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
     author: {
       "@type": "Person",
       name: p.authorName,
-      ...(author?.isDentist ? { "@id": LD_ID.doctor(doctorSlug(author.name)), url: `${SITE.url}/team` } : {}),
+      ...(author?.isDentist ? { "@id": LD_ID.doctor(doctorSlug(author.name)), url: `${SITE.url}${doctorPath(author)}` } : {}),
       ...(author ? { jobTitle: author.role } : {}),
     },
     publisher: { "@type": "Organization", "@id": LD_ID.clinic, name: SITE.name, logo: { "@type": "ImageObject", url: `${SITE.url}/logo.png` } },
@@ -69,7 +71,7 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
       // Medical review by a SmileNest dentist (schema.org WebPage.reviewedBy / lastReviewed).
       ...(reviewer
         ? {
-            reviewedBy: { "@type": "Person", "@id": LD_ID.doctor(doctorSlug(reviewer.name)), name: reviewer.name, jobTitle: reviewer.role },
+            reviewedBy: { "@type": ["Person", "Physician"], "@id": LD_ID.doctor(doctorSlug(reviewer.name)), name: reviewer.name, jobTitle: reviewer.role },
             ...(p.reviewedAt ? { lastReviewed: p.reviewedAt.toISOString().slice(0, 10) } : {}),
           }
         : {}),
@@ -100,11 +102,11 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
             <Reveal onMount>
               <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
                 <Link href="/" className="hover:text-ink">Home</Link>
-                <span aria-hidden>/</span>
+                <span aria-hidden>›</span>
                 <Link href="/blog" className="hover:text-ink">Blog</Link>
                 {p.category && (
                   <>
-                    <span aria-hidden>/</span>
+                    <span aria-hidden>›</span>
                     <Link href={`/blog?category=${p.category.slug}`} className="hover:text-ink">{p.category.name}</Link>
                   </>
                 )}
@@ -126,13 +128,12 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
                 </span>
                 <span className="inline-flex items-center gap-1.5"><CalendarDays className="h-4 w-4" /> <time dateTime={date}>{formatDate(date)}</time></span>
                 {showUpdated && <span>Updated <time dateTime={updated}>{formatDate(updated)}</time></span>}
-                <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> {p.readMins} min read</span>
               </div>
               {reviewer && (
                 <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm text-ink ring-1 ring-ink/10">
                   <ShieldCheck className="h-4 w-4 text-brand-dark" />
                   Medically reviewed by{" "}
-                  <Link href="/team" className="font-semibold underline-offset-4 hover:underline">{reviewer.name}, {reviewer.qual}</Link>
+                  <Link href={doctorPath(reviewer)} className="font-semibold underline-offset-4 hover:underline">{reviewer.name}, {reviewer.qual}</Link>
                   {p.reviewedAt && <> · <time dateTime={p.reviewedAt.toISOString()}>{formatDate(p.reviewedAt.toISOString())}</time></>}
                 </p>
               )}
@@ -142,9 +143,10 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
 
         {p.coverImage && (
           <div className="px-5 md:px-8">
-            <Reveal onMount className="relative mx-auto -mt-2 aspect-[16/9] max-w-5xl overflow-hidden rounded-[32px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:mt-0">
+            {/* Cover photo = LCP: visible from the first frame (no fade-in). */}
+            <div className="relative mx-auto -mt-2 aspect-[16/9] max-w-5xl overflow-hidden rounded-[32px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:mt-0">
               <SmartImage src={p.coverImage} alt={p.coverAlt || p.title} sizes="(min-width:1024px) 1024px, 92vw" priority />
-            </Reveal>
+            </div>
           </div>
         )}
 
@@ -212,7 +214,7 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
                 <p className="mt-2 text-sm leading-relaxed text-muted">{author.bio}</p>
                 {reviewer && (
                   <p className="mt-3 text-sm text-ink">
-                    Medically reviewed by <Link href="/team" className="font-semibold underline-offset-4 hover:underline">{reviewer.name}</Link>, {reviewer.role}.
+                    Medically reviewed by <Link href={doctorPath(reviewer)} className="font-semibold underline-offset-4 hover:underline">{reviewer.name}</Link>, {reviewer.role}.
                   </p>
                 )}
               </div>
@@ -235,11 +237,14 @@ export function PostArticle({ post: p, related }: { post: ArticleData; related: 
   );
 }
 
+/* Tailwind size classes for the avatar sizes in use (avoids inline styles). */
+const AVATAR: Record<number, string> = { 40: "h-10 w-10 text-[15px]", 80: "h-20 w-20 text-3xl" };
+
 function Avatar({ name, image, px, rounded = "rounded-full" }: { name: string; image?: string; px: number; rounded?: string }) {
   if (image)
     return (
-      <span className={`relative shrink-0 overflow-hidden ${rounded}`} style={{ width: px, height: px }}>
-        <SmartImage src={image} alt={name} sizes={`${px}px`} className="object-top" />
+      <span className={`relative shrink-0 overflow-hidden ${AVATAR[px] ?? ""} ${rounded}`} style={AVATAR[px] ? undefined : { width: px, height: px }}>
+        <SmartImage src={image} alt={`${name}, SmileNest Dental Clinic`} sizes={`${px}px`} className="object-top" />
       </span>
     );
   const initials = name
@@ -252,8 +257,8 @@ function Avatar({ name, image, px, rounded = "rounded-full" }: { name: string; i
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center bg-peach/70 font-serif font-semibold text-brand-dark ${rounded}`}
-      style={{ width: px, height: px, fontSize: px * 0.38 }}
+      className={`grid shrink-0 place-items-center bg-peach/70 font-serif font-semibold text-brand-dark ${AVATAR[px] ?? ""} ${rounded}`}
+      style={AVATAR[px] ? undefined : { width: px, height: px, fontSize: px * 0.38 }}
     >
       {initials}
     </span>

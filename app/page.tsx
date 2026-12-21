@@ -19,6 +19,7 @@ import { faqLd, ldJson } from "@/lib/seo";
 // Re-check for new blog posts at most once a minute.
 export const revalidate = 60;
 
+// Title & description: root layout defaults (written for the home page).
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };

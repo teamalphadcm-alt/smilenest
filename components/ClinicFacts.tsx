@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmailLink } from "@/components/Email";
 import { Reveal } from "@/components/site";
 import { AREAS_SERVED, SERVICES, SITE, TEAM, WHY_US } from "@/lib/data";
 
@@ -84,9 +85,7 @@ export function ClinicFacts() {
             {SITE.phone}
           </a>
           , email{" "}
-          <a href={`mailto:${SITE.email}`} className="font-medium text-brand-dark underline-offset-4 hover:underline">
-            {SITE.email}
-          </a>{" "}
+          <EmailLink fallback="us" className="font-medium text-brand-dark underline-offset-4 hover:underline" />{" "}
           or{" "}
           <Link href="/contact" className="font-medium text-brand-dark underline-offset-4 hover:underline">
             book online

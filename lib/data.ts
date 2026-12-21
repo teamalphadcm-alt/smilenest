@@ -35,10 +35,7 @@ export const SITE = {
   hours: [
     { day: "Monday – Sunday", time: "10:00 AM – 8:00 PM" },
   ],
-  social: {
-    instagram: "", // e.g. "https://www.instagram.com/smilenestclinic" — empty hides the icon
-    facebook: "",
-  },
+  // Social profile URLs live in lib/site-config.ts (SOCIAL).
 };
 
 /* ---------- Enquiry pop-up ---------- */
@@ -206,7 +203,7 @@ export const SERVICES: Service[] = [
     category: "Specialist",
     seoTitle: "Dental Implants in Whitefield, Bengaluru",
     metaDescription:
-      "Specialist-led dental implants in Whitefield, Bengaluru. Replace one or more missing teeth with natural-looking, long-lasting implants at SmileNest Dental Clinic.",
+      "Specialist-led dental implants in Whitefield, Bengaluru. Replace one or more missing teeth with natural-looking, long-lasting implants at SmileNest.",
     intro:
       "A dental implant replaces a missing tooth from the root up, so it looks, feels and chews like a natural tooth. Implant treatment at SmileNest is planned and placed by Dr. Moumita Chakraborty, Maxillofacial Prosthodontist and Oral Implantologist.",
     benefits: [
@@ -237,7 +234,7 @@ export const SERVICES: Service[] = [
     doctors: ["Dr. Moumita Chakraborty", "Dr. Urvashi Singh"],
     featured: true,
     category: "Cosmetic",
-    seoTitle: "Cosmetic Dentistry & Smile Makeover in Whitefield",
+    seoTitle: "Cosmetic Dentistry & Smile Makeovers, Whitefield",
     metaDescription:
       "Smile makeovers and cosmetic dentistry in Whitefield, Bengaluru — veneers, bonding, whitening and gum contouring planned by specialists at SmileNest.",
     intro:
@@ -270,7 +267,7 @@ export const SERVICES: Service[] = [
     category: "Specialist",
     seoTitle: "Laser Dentistry in Whitefield, Bengaluru",
     metaDescription:
-      "Laser dentistry in Whitefield, Bengaluru by a Dental Laser Specialist. Minimally invasive gum treatment, laser whitening and soft-tissue procedures with faster healing.",
+      "Laser dentistry in Whitefield, Bengaluru by a Dental Laser Specialist: minimally invasive gum treatment, laser whitening and soft-tissue care.",
     intro:
       "Dental lasers treat gums and soft tissue precisely, with less bleeding, fewer stitches and quicker healing. Laser procedures at SmileNest are performed by Dr. Urvashi Singh, Periodontist and Dental Laser Specialist.",
     benefits: [
@@ -298,7 +295,7 @@ export const SERVICES: Service[] = [
     short: "Gentle extractions, including wisdom teeth.",
     image: img("oral-surgery"),
     category: "Specialist",
-    seoTitle: "Tooth Extraction & Wisdom Tooth Removal in Whitefield",
+    seoTitle: "Wisdom Tooth Removal & Extraction in Whitefield",
     metaDescription:
       "Gentle tooth extraction and wisdom tooth removal in Whitefield, Bengaluru. Minor oral surgery with proper numbing and clear aftercare at SmileNest.",
     intro:
@@ -360,7 +357,7 @@ export const SERVICES: Service[] = [
     image: img("crowns-and-bridges"),
     doctors: ["Dr. Moumita Chakraborty"],
     category: "Restorative",
-    seoTitle: "Dental Crowns & Bridges in Whitefield",
+    seoTitle: "Dental Crowns & Bridges in Whitefield, Bengaluru",
     metaDescription:
       "Natural-looking dental crowns (caps) and bridges in Whitefield, Bengaluru. Ceramic and zirconia options made by a specialist prosthodontist at SmileNest.",
     intro:
@@ -391,9 +388,9 @@ export const SERVICES: Service[] = [
     image: img("root-canal-treatment"),
     featured: true,
     category: "Restorative",
-    seoTitle: "Painless Root Canal Treatment in Whitefield",
+    seoTitle: "Gentle Root Canal Treatment (RCT) in Whitefield",
     metaDescription:
-      "Gentle, virtually painless root canal treatment (RCT) in Whitefield, Bengaluru. Save your natural tooth and get fast relief from tooth pain at SmileNest.",
+      "Gentle, comfortable root canal treatment (RCT) in Whitefield, Bengaluru. Save your natural tooth and get relief from tooth pain at SmileNest.",
     intro:
       "Root canal treatment removes infection from inside a tooth, relieves pain and lets you keep your natural tooth. With modern techniques and proper numbing, it feels much like getting a filling.",
     benefits: [
@@ -454,7 +451,7 @@ export const SERVICES: Service[] = [
     image: img("periodontics"),
     doctors: ["Dr. Urvashi Singh"],
     category: "Specialist",
-    seoTitle: "Gum Disease Treatment in Whitefield — Periodontist",
+    seoTitle: "Gum Disease Treatment & Periodontist, Whitefield",
     metaDescription:
       "Specialist periodontist in Whitefield, Bengaluru treating bleeding gums, gum disease, gum recession and bone loss with deep cleaning, laser and gum surgery.",
     intro:
@@ -485,7 +482,7 @@ export const SERVICES: Service[] = [
     image: img("pediatric-dentistry"),
     featured: true,
     category: "Preventive",
-    seoTitle: "Kids Dentist in Whitefield — Pediatric Dentistry",
+    seoTitle: "Kids Dentist in Whitefield: Pediatric Dentistry",
     metaDescription:
       "Child-friendly pediatric dentistry in Whitefield, Bengaluru. Gentle check-ups, cavity prevention and fun first visits that help kids love the dentist.",
     intro:
@@ -518,7 +515,7 @@ export const SERVICES: Service[] = [
     category: "Specialist",
     seoTitle: "Braces & Orthodontic Treatment in Whitefield",
     metaDescription:
-      "Metal and ceramic braces in Whitefield, Bengaluru. Orthodontic treatment for teens and adults to straighten teeth and correct your bite at SmileNest Dental Clinic.",
+      "Metal and ceramic braces in Whitefield, Bengaluru. Orthodontic treatment for teens and adults to straighten teeth and correct your bite at SmileNest.",
     intro:
       "Orthodontic treatment gently moves teeth into the right position to give you a straighter smile and a healthier bite. We offer braces for both teenagers and adults.",
     benefits: [
@@ -547,9 +544,9 @@ export const SERVICES: Service[] = [
     image: img("full-mouth-rehabilitation"),
     doctors: ["Dr. Moumita Chakraborty"],
     category: "Specialist",
-    seoTitle: "Full Mouth Rehabilitation in Whitefield, Bengaluru",
+    seoTitle: "Full Mouth Rehabilitation in Whitefield",
     metaDescription:
-      "Full mouth rehabilitation in Whitefield, Bengaluru — implants, crowns and bite correction planned by a specialist prosthodontist to restore function and aesthetics.",
+      "Full mouth rehabilitation in Whitefield, Bengaluru: implants, crowns and bite correction planned by a specialist prosthodontist to restore your smile.",
     intro:
       "Full mouth rehabilitation rebuilds teeth that are badly worn, broken or missing, and corrects the bite. It brings together implants, crowns, bridges and gum care in one carefully planned treatment.",
     benefits: [
@@ -647,6 +644,12 @@ export const AUTHORS: Author[] = [
     bio: "Writes patient guides for the SmileNest website. Not a dental professional — every health article he writes is reviewed by a SmileNest dentist before it is published.",
     isDentist: false,
   },
+  {
+    name: "Gunasheela HM",
+    role: "Website Developer",
+    bio: "Builds and looks after the SmileNest website and writes patient guides. Not a dental professional — every health article is reviewed by a SmileNest dentist before it is published.",
+    isDentist: false,
+  },
 ];
 
 export const getAuthor = (name: string) => AUTHORS.find((a) => a.name === name);
@@ -711,4 +714,16 @@ export const FAQS = [
 ];
 
 /* Areas used in local-SEO text and structured data */
-export const AREAS_SERVED = ["Whitefield", "Nallurhalli", "Palm Meadows", "Brookefield", "ITPL", "Kundalahalli", "Hoodi", "Varthur"];
+export const AREAS_SERVED = [
+  "Whitefield",
+  "Nallurhalli",
+  "Palm Meadows",
+  "Varthur",
+  "Brookefield",
+  "ITPL",
+  "Marathahalli",
+  "Kadugodi",
+  "Hope Farm",
+  "Kundalahalli",
+  "Hoodi",
+];

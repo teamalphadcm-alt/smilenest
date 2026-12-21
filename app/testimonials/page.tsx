@@ -5,8 +5,9 @@ import { SITE } from "@/lib/data";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Patient Reviews & Testimonials",
-  description: "Read genuine patient reviews of SmileNest Dental Clinic in Whitefield, Bengaluru — gentle care for families, kids, root canals, braces and more.",
+  title: "Patient Reviews of Our Whitefield Dental Clinic",
+  description:
+    "Read patient reviews of SmileNest Dental Clinic in Whitefield, Bengaluru: gentle care for families and kids, root canals, braces, crowns and more.",
   path: "/testimonials",
 });
 

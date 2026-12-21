@@ -11,11 +11,12 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CalendarCheck, CheckCircle2, MessageCircle, Phone, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { EASE } from "@/components/site";
 import { ENQUIRY, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
+import { track } from "@/lib/track";
 
 /* Timing lives in memory only (no storage), so every page load or refresh
    starts fresh: the pop-up opens `firstOpenAfterSeconds` after the site is
@@ -145,6 +146,7 @@ export function EnquiryPopup() {
       .join("\n");
 
     window.open(WHATSAPP_LINK(text), "_blank", "noopener,noreferrer");
+    track("generate_lead", { form: "enquiry_popup", treatment: treatment || "Not specified" });
     setSent(true);
     setEnquirySent(true);
   }
@@ -159,7 +161,7 @@ export function EnquiryPopup() {
       {/* Floating "Enquire now" button (bottom-left; WhatsApp sits bottom-right) */}
       <AnimatePresence>
         {showFab && (
-        <motion.button
+        <m.button
           type="button"
           onClick={show}
           initial={{ y: 80, opacity: 0 }}
@@ -173,13 +175,13 @@ export function EnquiryPopup() {
         >
           <CalendarCheck className="h-5 w-5" />
           Enquire now
-        </motion.button>
+        </m.button>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {open && (
-          <motion.div
+          <m.div
             className="fixed inset-0 z-[80] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm sm:p-5"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -187,7 +189,7 @@ export function EnquiryPopup() {
             transition={{ duration: 0.25 }}
             onClick={close}
           >
-            <motion.div
+            <m.div
               ref={dialogRef}
               role="dialog"
               aria-modal="true"
@@ -211,7 +213,7 @@ export function EnquiryPopup() {
                   <X className="h-4 w-4" />
                 </button>
                 <div className="relative mb-3 flex items-center gap-2">
-                  <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 brightness-0 invert" />
+                  <Image src="/logo.png" alt="" aria-hidden width={40} height={40} className="h-10 w-10 shrink-0 brightness-0 invert" />
                   <Image src="/logo-wordmark-light.png" alt={SITE.name} width={399} height={120} className="h-8 w-auto" />
                 </div>
                 {ENQUIRY.offer && (
@@ -227,7 +229,7 @@ export function EnquiryPopup() {
 
               <AnimatePresence mode="wait" initial={false}>
                 {sent ? (
-                  <motion.div
+                  <m.div
                     key="sent"
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -235,14 +237,14 @@ export function EnquiryPopup() {
                     className="px-5 py-7 text-center sm:px-6"
                     role="status"
                   >
-                    <motion.span
+                    <m.span
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 260, damping: 14 }}
                       className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-peach/60 text-brand-dark"
                     >
                       <CheckCircle2 className="h-6 w-6" />
-                    </motion.span>
+                    </m.span>
                     <h3 className="mt-3 font-serif text-xl text-ink">Almost done!</h3>
                     <p className="mt-2 text-muted">
                       WhatsApp has opened with your details — just tap <strong className="text-ink">send</strong>. We&apos;ll get back to you shortly.
@@ -256,9 +258,9 @@ export function EnquiryPopup() {
                     <button type="button" onClick={close} className="mt-6 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">
                       Close
                     </button>
-                  </motion.div>
+                  </m.div>
                 ) : (
-                  <motion.form
+                  <m.form
                     key="form"
                     onSubmit={onSubmit}
                     noValidate
@@ -308,11 +310,11 @@ export function EnquiryPopup() {
                       <Phone className="h-3.5 w-3.5" /> Prefer to talk?
                       <a href={SITE.phoneHref} className="font-semibold text-brand-dark hover:text-ink">{SITE.phone}</a>
                     </p>
-                  </motion.form>
+                  </m.form>
                 )}
               </AnimatePresence>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

@@ -12,7 +12,7 @@ import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   animate,
-  motion,
+  m,
   useInView,
   useMotionValueEvent,
   useReducedMotion,
@@ -31,8 +31,12 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ServiceThumb } from "@/components/ServiceThumb";
-import { ClipReveal, EASE, Reveal, WordReveal, IN_VIEW } from "@/components/motion";
-import { FEATURED_SERVICES, NAV, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
+import { EASE, Reveal, WordReveal, IN_VIEW } from "@/components/motion";
+import { EmailLink } from "@/components/Email";
+import { SocialIcon } from "@/components/SocialIcon";
+import { LOCATION_LINKS } from "@/lib/content/location-list";
+import { NAV, SERVICES, SITE, WHATSAPP_LINK } from "@/lib/data";
+import { socialLinks } from "@/lib/site-config";
 import { breadcrumbLd, ldJson } from "@/lib/seo";
 
 export { EASE, Reveal } from "@/components/motion";
@@ -54,7 +58,7 @@ export const openEnquiry = () => window.dispatchEvent(new Event("open-enquiry"))
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   return (
-    <motion.div
+    <m.div
       aria-hidden
       style={{ scaleX: scrollYProgress }}
       className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-brand-dark via-brand to-gold"
@@ -66,30 +70,38 @@ export function ScrollProgress() {
    Primitives
    --------------------------------------------------------------------- */
 
-/** next/image with a soft gradient behind it; hides itself if the URL fails. */
+/** next/image with a soft gradient behind it; hides itself if the URL fails.
+    `alt` is required: describe the photo, or pass alt="" together with
+    `decorative` for purely decorative images (they're hidden from screen readers). */
 export function SmartImage({
   src,
   alt,
   sizes,
   priority,
+  decorative = false,
+  quality = 75,
   className = "",
 }: {
   src: string;
   alt: string;
   sizes: string;
   priority?: boolean;
+  decorative?: boolean;
+  quality?: number;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="img-fallback absolute inset-0">
+    <div className="img-fallback absolute inset-0" aria-hidden={decorative || undefined}>
       {!failed && (
         <Image
           src={src}
-          alt={alt}
+          alt={decorative ? "" : alt}
           fill
           sizes={sizes}
-          loading={priority ? "eager" : undefined}
+          quality={quality}
+          preload={priority}
+          loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           onError={() => setFailed(true)}
           className={`object-cover ${className}`}
@@ -216,6 +228,7 @@ function Logo({ light = false, mono = false }: { light?: boolean; mono?: boolean
       <Image
         src="/logo.png"
         alt=""
+        aria-hidden
         width={48}
         height={48}
         className={`h-10 w-10 shrink-0 transition-[filter] duration-500 md:h-12 md:w-12 ${mono ? "brightness-0 invert" : ""}`}
@@ -277,7 +290,7 @@ export function Navbar() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <motion.header
+    <m.header
       animate={{ y: hidden && !open && !menu ? "-110%" : "0%" }}
       transition={{ duration: 0.4, ease: EASE }}
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
@@ -312,7 +325,7 @@ export function Navbar() {
                   onFocus={() => item.hasMenu && setMenu(true)}
                 >
                   {isActive(item.href) && (
-                    <motion.span
+                    <m.span
                       layoutId="nav-pill"
                       className={`absolute inset-0 -z-0 rounded-full ${overlay ? "bg-white/15" : "bg-peach/60"}`}
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
@@ -329,7 +342,7 @@ export function Navbar() {
                 {item.hasMenu && (
                   <AnimatePresence>
                     {menu && (
-                      <motion.div
+                      <m.div
                         initial={{ opacity: 0, y: 12, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.98 }}
@@ -339,7 +352,7 @@ export function Navbar() {
                         <div className="grid grid-cols-[1fr_220px] gap-3 rounded-[28px] bg-white p-3 shadow-[0_30px_60px_-20px_rgba(124,45,11,0.4)]">
                           <div className="grid grid-cols-2 gap-1">
                             {SERVICES.map((t, i) => (
-                              <motion.div
+                              <m.div
                                 key={t.slug}
                                 initial={{ opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -355,7 +368,7 @@ export function Navbar() {
                                   <ServiceThumb s={t} px={40} />
                                   <span className="text-sm font-semibold leading-snug text-ink">{t.name}</span>
                                 </Link>
-                              </motion.div>
+                              </m.div>
                             ))}
                           </div>
                           <Link
@@ -371,7 +384,7 @@ export function Navbar() {
                             </span>
                           </Link>
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 )}
@@ -403,13 +416,13 @@ export function Navbar() {
             aria-controls="mobile-menu"
           >
             <span className="sr-only">Menu</span>
-            <motion.span
+            <m.span
               aria-hidden
               className="absolute h-[2px] w-5 rounded-full bg-current"
               animate={open ? { rotate: 45, y: 0 } : { rotate: 0, y: -4 }}
               transition={{ duration: 0.3, ease: EASE }}
             />
-            <motion.span
+            <m.span
               aria-hidden
               className="absolute h-[2px] w-5 rounded-full bg-current"
               animate={open ? { rotate: -45, y: 0, width: 20 } : { rotate: 0, y: 4, width: 14 }}
@@ -421,13 +434,13 @@ export function Navbar() {
       </div>
 
       <AnimatePresence>{open && <MobileMenu isActive={isActive} />}</AnimatePresence>
-    </motion.header>
+    </m.header>
   );
 }
 
 function MobileMenu({ isActive }: { isActive: (href: string) => boolean }) {
   return (
-    <motion.div
+    <m.div
       id="mobile-menu"
       initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
       animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
@@ -438,7 +451,7 @@ function MobileMenu({ isActive }: { isActive: (href: string) => boolean }) {
       <nav aria-label="Mobile" className="flex min-h-full flex-col px-5 pb-8 pt-2">
         <ul>
           {NAV.map((item, i) => (
-            <motion.li
+            <m.li
               key={item.href}
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -453,11 +466,11 @@ function MobileMenu({ isActive }: { isActive: (href: string) => boolean }) {
                 {item.label}
                 {isActive(item.href) && <span className="ml-auto h-2 w-2 self-center rounded-full bg-brand" />}
               </Link>
-            </motion.li>
+            </m.li>
           ))}
         </ul>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.45 }}
@@ -480,9 +493,9 @@ function MobileMenu({ isActive }: { isActive: (href: string) => boolean }) {
             <Link href="/results">Results &amp; gallery</Link>
             <Link href="/testimonials">Testimonials</Link>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55, duration: 0.5, ease: EASE }}
@@ -504,9 +517,9 @@ function MobileMenu({ isActive }: { isActive: (href: string) => boolean }) {
           <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-muted">
             <Clock className="h-3.5 w-3.5" /> Open every day · 10 AM – 8 PM
           </p>
-        </motion.div>
+        </m.div>
       </nav>
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -524,8 +537,9 @@ export function Footer() {
     { label: "Blog", href: "/blog" },
     { label: "FAQ", href: "/faq" },
     { label: "Contact", href: "/contact" },
-    { label: "Dentist in Whitefield", href: "/dentist-in-whitefield" },
+    { label: "Site map", href: "/site-map" },
   ];
+  const socials = socialLinks();
   const reduce = useReducedMotion();
   return (
     <footer className="bg-ember-glow relative overflow-hidden text-white">
@@ -566,11 +580,11 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Treatments</h3>
-            <ul className="mt-5 space-y-3 text-[15px]">
-              {FEATURED_SERVICES.map((t) => (
+            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Treatments</h2>
+            <ul className="mt-5 space-y-1 text-[15px]">
+              {SERVICES.map((t) => (
                 <li key={t.slug}>
-                  <Link href={`/services/${t.slug}`} className="link-underline text-white/75 transition-colors hover:text-white">
+                  <Link href={`/services/${t.slug}`} className="link-underline inline-flex min-h-8 items-center text-white/75 transition-colors hover:text-white">
                     {t.name}
                   </Link>
                 </li>
@@ -579,12 +593,22 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Explore</h3>
-            <ul className="mt-5 space-y-3 text-[15px]">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Explore</h2>
+            <ul className="mt-5 space-y-1 text-[15px]">
               {explore.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-white/70 transition-colors hover:text-white">
+                  <Link href={l.href} className="inline-flex min-h-8 items-center text-white/75 transition-colors hover:text-white">
                     {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <h2 className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-peach">Areas we serve</h2>
+            <ul className="mt-4 space-y-1 text-[15px]">
+              {LOCATION_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="inline-flex min-h-8 items-center text-white/75 transition-colors hover:text-white">
+                    Dentist in {l.name}
                   </Link>
                 </li>
               ))}
@@ -592,7 +616,7 @@ export function Footer() {
           </div>
 
           <div className="col-span-2 lg:col-span-1">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Visit us</h3>
+            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-peach">Visit us</h2>
             <ul className="mt-5 space-y-4 text-[15px] text-white/70">
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-peach" />
@@ -608,9 +632,7 @@ export function Footer() {
               </li>
               <li className="flex gap-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-peach" />
-                <a href={`mailto:${SITE.email}`} className="break-all hover:text-white">
-                  {SITE.email}
-                </a>
+                <EmailLink className="break-all hover:text-white" />
               </li>
               {SITE.hours.map((h) => (
                 <li key={h.day} className="flex gap-3">
@@ -621,6 +643,23 @@ export function Footer() {
                 </li>
               ))}
             </ul>
+            {socials.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label="SmileNest on social media">
+                {socials.map((so) => (
+                  <li key={so.key}>
+                    <a
+                      href={so.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${SITE.short} on ${so.label} (opens in a new tab)`}
+                      className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white hover:text-ink"
+                    >
+                      <SocialIcon name={so.key} className="h-5 w-5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
@@ -642,7 +681,7 @@ export function Footer() {
           >
             <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-1000 group-hover:translate-x-[300%]" />
             <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-white/25 transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-105">
-              <Image src={CREDIT.logo} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={CREDIT.logo} alt="" aria-hidden fill sizes="80px" className="object-cover" />
             </span>
             <span className="relative leading-tight">
               <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">Designed &amp; built by</span>
@@ -681,13 +720,15 @@ export function WhatsAppFab() {
   });
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3">
-      <motion.a href={`mailto:${SITE.email}`} aria-label={`Email us at ${SITE.email}`} className={small} {...pop(2)}>
-        <Mail className="h-5 w-5" />
-      </motion.a>
-      <motion.a href={SITE.phoneHref} aria-label={`Call ${SITE.phone}`} className={small} {...pop(1)}>
+      <m.div {...pop(2)} className="rounded-full">
+        <EmailLink className={small}>
+          <Mail className="h-5 w-5" />
+        </EmailLink>
+      </m.div>
+      <m.a href={SITE.phoneHref} aria-label={`Call ${SITE.phone}`} className={small} {...pop(1)}>
         <Phone className="h-5 w-5" />
-      </motion.a>
-      <motion.a
+      </m.a>
+      <m.a
         href={WHATSAPP_LINK()}
         target="_blank"
         rel="noopener noreferrer"
@@ -697,7 +738,7 @@ export function WhatsAppFab() {
       >
         <span aria-hidden className="animate-pulse-ring absolute inset-0 rounded-full bg-[#25D366]" />
         <WhatsAppIcon className="relative h-7 w-7" />
-      </motion.a>
+      </m.a>
     </div>
   );
 }
@@ -748,7 +789,7 @@ export function PageHero({
                 Home
               </Link>
               <span aria-hidden className="text-ink/30">
-                /
+                ›
               </span>
               {parent && (
                 <>
@@ -756,7 +797,7 @@ export function PageHero({
                     {parent.label}
                   </Link>
                   <span aria-hidden className="text-ink/30">
-                    /
+                    ›
                   </span>
                 </>
               )}
@@ -785,15 +826,15 @@ export function PageHero({
         </div>
         {image && (
           <div className="relative">
-            <ClipReveal
-              onMount
-              from="center"
-              delay={0.15}
-              className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:aspect-[4/3.4] md:rounded-[36px]"
-            >
-              <SmartImage src={image} alt={imageAlt} sizes="(min-width:1024px) 45vw, 100vw" priority />
-            </ClipReveal>
-            <motion.div
+            {/* The header photo is usually the page's Largest Contentful Paint, so it is
+                fully visible from the first frame (no clip/fade entrance) — only a slow
+                zoom-out plays inside the frame, which doesn't delay LCP. */}
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_40px_80px_-30px_rgba(124,45,11,0.55)] md:aspect-[4/3.4] md:rounded-[36px]">
+              <div className="hero-zoom absolute inset-0">
+                <SmartImage src={image} alt={imageAlt} sizes="(min-width:1024px) 45vw, 100vw" priority />
+              </div>
+            </div>
+            <m.div
               initial={{ opacity: 0, y: 20, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ delay: 0.9, duration: 0.6, ease: EASE }}
@@ -806,7 +847,7 @@ export function PageHero({
                 <span className="block text-xs text-muted">Open every day</span>
                 <span className="block text-sm font-semibold text-ink">10 AM – 8 PM</span>
               </span>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </div>

@@ -17,6 +17,7 @@
     "gsc:submit": "tsx scripts/gsc-submit-sitemap.ts",
     "typecheck": "tsc --noEmit",
     "seo:articles": "tsx scripts/add-seo-articles.ts",
+    "blog:2027": "tsx scripts/add-blog-2027.ts",
     "gsc:inspect": "tsx scripts/gsc-inspect.ts",
     "gsc:sync": "tsx scripts/gsc-sync.ts",
     "seo:keywords": "tsx scripts/seo-keywords.ts",
@@ -26,6 +27,7 @@
     "seo:weekly": "npm run seo:keywords && npm run gsc:submit && npm run gsc:sync && npm run gsc:inspect && npm run seo:rank && npm run seo:report"
   },
   "dependencies": {
+    "@next/third-parties": "^16.5.3",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@tiptap/extension-image": "^3.35.1",

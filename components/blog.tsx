@@ -7,8 +7,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CalendarDays, Clock, Search, X } from "lucide-react";
+import { AnimatePresence, m } from "framer-motion";
+import { ArrowRight, ArrowUpRight, CalendarDays, Search, X } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { ClipReveal, EASE, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Button, SectionHeading, SmartImage } from "@/components/site";
@@ -23,9 +23,6 @@ function Meta({ p, light = false }: { p: PostSummary; light?: boolean }) {
     <p className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium ${light ? "text-white/75" : "text-muted"}`}>
       <span className="inline-flex items-center gap-1.5">
         <CalendarDays className="h-3.5 w-3.5" /> <time dateTime={p.date}>{formatDate(p.date)}</time>
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <Clock className="h-3.5 w-3.5" /> {p.readMins} min read
       </span>
     </p>
   );
@@ -112,7 +109,7 @@ function RowCard({ p }: { p: PostSummary }) {
           {p.title}
         </span>
         <span className="mt-1.5 block text-xs text-muted">
-          {formatDate(p.date)} · {p.readMins} min
+          {formatDate(p.date)}
         </span>
       </span>
     </Link>
@@ -244,7 +241,7 @@ export function BlogList({
                     aria-current={on ? "page" : undefined}
                     className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition-colors ${on ? "text-white" : "bg-white text-ink hover:bg-peach/50"}`}
                   >
-                    {on && <motion.span layoutId="blog-filter" className="absolute inset-0 rounded-full bg-brand-dark" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
+                    {on && <m.span layoutId="blog-filter" className="absolute inset-0 rounded-full bg-brand-dark" transition={{ type: "spring", stiffness: 380, damping: 30 }} />}
                     <span className="relative">{c.name}</span>
                     {c.slug && <span className={`relative text-xs ${on ? "text-white/70" : "text-muted"}`}>{c.count}</span>}
                   </Link>
@@ -296,14 +293,14 @@ export function BlogList({
 
         <div className={`transition-opacity duration-300 ${navigating ? "opacity-50" : ""}`}>
           {first && (
-            <motion.div key={`${category}-${q}-${page}-first`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="mt-8 md:mt-10">
+            <m.div key={`${category}-${q}-${page}-first`} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="mt-8 md:mt-10">
               <PostCard p={first} large />
-            </motion.div>
+            </m.div>
           )}
           <div className="mt-4 grid gap-4 md:mt-5 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {rest.filter(Boolean).map((p, i) => (
-                <motion.div
+                <m.div
                   layout
                   key={p!.slug}
                   initial={{ opacity: 0, y: 24 }}
@@ -312,7 +309,7 @@ export function BlogList({
                   transition={{ duration: 0.5, delay: 0.05 * i, ease: EASE }}
                 >
                   <PostCard p={p!} />
-                </motion.div>
+                </m.div>
               ))}
             </AnimatePresence>
           </div>

@@ -5,9 +5,9 @@ import { ldJson, pageMeta, webPageLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Book a Dental Appointment in Whitefield",
-  description: "Book a dental appointment at SmileNest, Nallurhalli Circle, Whitefield, Bengaluru. Call +91 90364 27576, WhatsApp us or send your details online. Open 7 days, 10 AM – 8 PM.",
+  description:
+    "Book a dental appointment at SmileNest, Nallurhalli Circle, Whitefield. Call +91 90364 27576, WhatsApp or send your details. Open 7 days, 10 AM–8 PM.",
   path: "/contact",
-  image: "/images/clinic/reception.jpg",
   imageAlt: "Reception at SmileNest Dental Clinic, Whitefield",
 });
 
