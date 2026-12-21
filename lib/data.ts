@@ -1,7 +1,7 @@
 /* =====================================================================
    SMILENEST — SITE CONTENT
    Every piece of text, link and image path on the site lives in this file
-   (blog articles live in lib/blog.ts). Edit here; the pages update
+   (blog articles live in lib/posts/). Edit here; the pages update
    automatically.
 
    IMAGES: every photo is a local file under /public/images. To use your

@@ -13,7 +13,7 @@ import {
 import { ServicesGrid, ServicesMarquee } from "@/components/services";
 import { QuickActions } from "@/components/site";
 import { FAQS } from "@/lib/data";
-import { latestPosts } from "@/lib/cms/public";
+import { latestPosts } from "@/lib/posts";
 import { faqLd, ldJson } from "@/lib/seo";
 
 // Re-check for new blog posts at most once a minute.

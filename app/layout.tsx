@@ -4,7 +4,6 @@ import { Analytics } from "@/components/analytics/Analytics";
 import { JsonLd } from "@/components/JsonLd";
 import { LazyEnquiryPopup } from "@/components/LazyEnquiryPopup";
 import { MotionProvider } from "@/components/MotionProvider";
-import { SiteChrome } from "@/components/SiteChrome";
 import { Footer, Navbar, ScrollProgress, WhatsAppFab } from "@/components/site";
 import { SITE } from "@/lib/data";
 import { DEFAULT_OG_IMAGE, siteGraphLd } from "@/lib/seo";
@@ -88,16 +87,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <MotionProvider>
-          <SiteChrome>
-            <ScrollProgress />
-            <Navbar />
-          </SiteChrome>
+          <ScrollProgress />
+          <Navbar />
           <main id="main">{children}</main>
-          <SiteChrome>
-            <Footer />
-            <WhatsAppFab />
-            <LazyEnquiryPopup />
-          </SiteChrome>
+          <Footer />
+          <WhatsAppFab />
+          <LazyEnquiryPopup />
         </MotionProvider>
         <JsonLd data={jsonLd} />
         <Analytics />

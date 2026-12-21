@@ -8,11 +8,10 @@ import { Eyebrow, Reveal, SmartImage } from "@/components/site";
 import { SERVICES, SITE, TEAM, WHATSAPP_LINK, getAuthor } from "@/lib/data";
 import { formatDate, type PostSummary } from "@/lib/blog-types";
 import { LD_ID, doctorPath, doctorSlug, faqLd as faqLdFor, ldJson } from "@/lib/seo";
-import { extractFaqs } from "@/lib/cms/faq";
+import { extractFaqs } from "@/lib/posts/faq";
 
-/* One blog article. Used by the public post page and by the admin
-   preview, so what you preview is exactly what visitors see.
-   `content` must already be sanitised HTML (it is sanitised on save). */
+/* One blog article, as shown on the public post page. `content` is the
+   HTML written in lib/posts/. */
 
 export type ArticleData = {
   slug: string;

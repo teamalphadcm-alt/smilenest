@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { listHas } from "@/lib/cms/lists";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ReviewedBy, ServiceDetails, ServiceOverview } from "@/components/ServiceLongform";
@@ -7,7 +6,7 @@ import { ServiceDetail } from "@/components/services";
 import { SERVICES, SITE, TEAM, getService } from "@/lib/data";
 import { SERVICE_REVIEWER } from "@/lib/content/reviewers";
 import { SERVICE_EXTRA } from "@/lib/content/services";
-import { latestPosts } from "@/lib/cms/public";
+import { latestPosts } from "@/lib/posts";
 import { faqLd, medicalProcedureLd } from "@/lib/schema";
 import { CONTENT_REVIEWED } from "@/lib/site-config";
 import { pageMeta } from "@/lib/seo";
@@ -16,7 +15,7 @@ import { pageMeta } from "@/lib/seo";
    its page is created automatically. Long-form copy: lib/content/services.ts. */
 
 export const dynamicParams = false;
-// Related articles come from the blog database; refresh at most every minute.
+// Related articles come from lib/posts; re-check every minute so future-dated posts appear on their day.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -67,7 +66,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <ServiceDetail
         slug={s.slug}
         faqs={faqs}
-        posts={await latestPosts(2, { relatedServices: listHas(s.slug) })}
+        posts={await latestPosts(2, { service: s.slug })}
         reviewed={<ReviewedBy reviewer={reviewer} updated={CONTENT_REVIEWED} />}
         overview={extra ? <ServiceOverview s={s} extra={extra} /> : null}
         details={extra ? <ServiceDetails s={s} extra={extra} /> : null}

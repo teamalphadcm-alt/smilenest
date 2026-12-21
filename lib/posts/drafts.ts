@@ -1,41 +1,29 @@
-/* Four SEO articles written for the SmileNest blog.
-   Author: Sathyabhushan M N (Digital Marketer). These are health articles by
-   a non-dentist, so they are imported as DRAFTS: a SmileNest dentist must
-   fact-check each one and select themselves as "Medically reviewed by" in
-   the admin before it can be published (the server enforces this).
+/* Four SEO articles by Sathyabhushan M N (Digital Marketer), not yet live.
+   They are health articles by a non-dentist, so a SmileNest dentist must
+   fact-check each one first. To publish one: add reviewerName (the
+   reviewing dentist from lib/data.ts TEAM), set date to the publish day,
+   delete the status: "draft" line, and push. Publish all four together,
+   because they link to each other. */
 
-   Import / refresh with:  npm run seo:articles
-   The HTML uses only the formatting the editor supports. */
+import type { FilePost } from "./types";
 
-export type SeoArticle = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: { name: string; slug: string; description: string };
-  tags: string[];
-  relatedServices: string[];
-  coverImage: string;
-  coverAlt: string;
-  seoTitle: string;
-  seoDescription: string;
-  seoKeywords: string[];
-  content: string;
-};
-
-const WHITEFIELD = {
+const WHITEFIELD: FilePost["category"] & { description?: string } = {
   name: "Whitefield Dental Guides",
   slug: "whitefield-dental-guides",
   description: "Practical guides to finding and choosing dental care in Whitefield and East Bengaluru.",
 };
-const PREVENTIVE = { name: "Preventive Care", slug: "preventive-care", description: "" };
-const TREATMENTS = { name: "Treatments", slug: "treatments", description: "" };
+const PREVENTIVE: FilePost["category"] & { description?: string } = { name: "Preventive Care", slug: "preventive-care", description: "" };
+const TREATMENTS: FilePost["category"] & { description?: string } = { name: "Treatments", slug: "treatments", description: "" };
 
-export const AUTHOR = "Sathyabhushan M N";
+const AUTHOR = "Sathyabhushan M N";
 
-export const SEO_ARTICLES: SeoArticle[] = [
+export const DRAFT_POSTS: FilePost[] = [
   /* ------------------------------------------------------------------ */
   {
     slug: "best-dental-clinic-in-whitefield-how-to-choose",
+    status: "draft",
+    date: "2026-12-21",
+    authorName: AUTHOR,
     title: "Best Dental Clinic in Whitefield, Bangalore: How to Choose the Right Dental Care",
     excerpt:
       "Searching for the best dental clinic in Whitefield? Here is a practical checklist — qualifications, hygiene, treatment range, consultations and convenience — to help you choose a dentist you can trust for the whole family.",
@@ -145,6 +133,9 @@ export const SEO_ARTICLES: SeoArticle[] = [
   /* ------------------------------------------------------------------ */
   {
     slug: "dental-treatments-in-whitefield-guide",
+    status: "draft",
+    date: "2026-12-21",
+    authorName: AUTHOR,
     title: "Dental Treatments in Whitefield: A Complete Guide to Finding the Right Dentist",
     excerpt:
       "From check-ups and cleaning to root canals, implants, braces and cosmetic dentistry — a plain-language guide to common dental treatments in Whitefield, what each involves, and when to see a dentist.",
@@ -237,6 +228,9 @@ export const SEO_ARTICLES: SeoArticle[] = [
   /* ------------------------------------------------------------------ */
   {
     slug: "dental-care-habits-healthy-teeth-gums",
+    status: "draft",
+    date: "2026-12-21",
+    authorName: AUTHOR,
     title: "10 Essential Dental Care Habits for Healthy Teeth and Gums",
     excerpt:
       "Healthy teeth and gums come down to a few simple daily habits. Here are ten dental care tips — from brushing technique to diet and check-ups — plus the warning signs that mean it's time to see a dentist.",
@@ -335,6 +329,9 @@ export const SEO_ARTICLES: SeoArticle[] = [
   /* ------------------------------------------------------------------ */
   {
     slug: "root-canal-treatment-explained",
+    status: "draft",
+    date: "2026-12-21",
+    authorName: AUTHOR,
     title: "Root Canal Treatment Explained: Symptoms, Procedure, Benefits and Aftercare",
     excerpt:
       "Root canal treatment saves a tooth whose inner pulp is infected or inflamed. Learn the common symptoms, what happens step by step, the benefits, how to look after your tooth afterwards — and the myths you can ignore.",

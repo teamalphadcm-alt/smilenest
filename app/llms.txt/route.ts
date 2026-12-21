@@ -1,5 +1,5 @@
 import { AREAS_SERVED, FAQS, SERVICES, SITE, TEAM, WHY_US } from "@/lib/data";
-import { sitemapPosts } from "@/lib/cms/public";
+import { sitemapPosts } from "@/lib/posts";
 import { SITE_DESCRIPTION } from "@/lib/seo";
 import { LOCATIONS } from "@/lib/content/locations";
 import { doctorPath } from "@/lib/schema";

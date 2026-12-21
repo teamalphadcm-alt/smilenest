@@ -1,7 +1,6 @@
 /* Five evidence-checked patient guides (December 2026), published as the
    latest posts on the SmileNest blog.
 
-   Import / refresh with:  npm run blog:2027
    Source: the five "2027 Blog" PDFs. Changes made from the PDFs:
    - placeholders filled with the clinic's name, area and phone number (lib/data.ts SITE)
    - the PDFs' price figures came from other providers' listings, and their
@@ -13,28 +12,12 @@
    Cover and inline photos: Pexels (free licence), converted to WebP in
    public/images/blog/. */
 
-import { SITE } from "../lib/data";
+import { SITE } from "../data";
+import type { FilePost } from "./types";
 
-export type BlogArticle = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: { name: string; slug: string; description: string };
-  tags: string[];
-  relatedServices: string[];
-  coverImage: string;
-  coverAlt: string;
-  seoTitle: string;
-  seoDescription: string;
-  seoKeywords: string[];
-  authorName: string; // must match lib/data.ts AUTHORS
-  reviewerName: string; // must match lib/data.ts TEAM
-  content: string;
-};
-
-const KIDS = { name: "Kids' Dental Care", slug: "kids-dental-care", description: "" };
-const RESTORATIONS = { name: "Implants & Restorations", slug: "implants-and-restorations", description: "" };
-const TREATMENTS = { name: "Treatments", slug: "treatments", description: "" };
+const KIDS = { name: "Kids' Dental Care", slug: "kids-dental-care" };
+const RESTORATIONS = { name: "Implants & Restorations", slug: "implants-and-restorations" };
+const TREATMENTS = { name: "Treatments", slug: "treatments" };
 
 const SATHYA = "Sathyabhushan M N";
 const GUNA = "Gunasheela HM";
@@ -53,7 +36,7 @@ const refs = (items: [string, string, string][]) =>
     .map(([text, url, label]) => `<li>${text} <a href="${url}">${label}</a></li>`)
     .join("\n")}\n</ol>`;
 
-export const BLOG_2027: BlogArticle[] = [
+export const GUIDES_2027: FilePost[] = [
   /* ------------------------------------------------------------------ */
   {
     slug: "childs-first-dental-visit-what-parents-should-know",
@@ -77,6 +60,7 @@ export const BLOG_2027: BlogArticle[] = [
       "fluoride toothpaste for kids",
       "baby teeth care",
     ],
+    date: "2026-12-21",
     authorName: SATHYA,
     reviewerName: MOUMITA,
     content: `
@@ -243,6 +227,7 @@ ${refs([
       "single tooth implant",
       "Maryland bridge",
     ],
+    date: "2026-12-21",
     authorName: SATHYA,
     reviewerName: MOUMITA,
     content: `
@@ -404,6 +389,7 @@ ${refs([
       "single sitting root canal",
       "root canal cost in Bangalore",
     ],
+    date: "2026-12-21",
     authorName: SATHYA,
     reviewerName: URVASHI,
     content: `
@@ -581,6 +567,7 @@ ${refs([
       "PAP teeth whitening",
       "teeth whitening cost in Bangalore",
     ],
+    date: "2026-12-21",
     authorName: GUNA,
     reviewerName: URVASHI,
     content: `
@@ -748,6 +735,7 @@ ${refs([
       "aligners for adults",
       "how long do braces take",
     ],
+    date: "2026-12-21",
     authorName: GUNA,
     reviewerName: MOUMITA,
     content: `

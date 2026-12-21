@@ -20,8 +20,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75],
-    // Blog images uploaded through the admin are saved on this server and
-    // served from /media/<file> (see app/media/[file]/route.ts).
     // While developing, re-check images after a few seconds so a replaced
     // photo shows up straight away (the default keeps the old one for 4 hours).
     ...(process.env.NODE_ENV === "development" ? { minimumCacheTTL: 5 } : {}),

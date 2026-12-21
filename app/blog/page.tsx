@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BlogList } from "@/components/blog";
 import { CTABanner } from "@/components/sections";
 import { SITE } from "@/lib/data";
-import { categoriesWithPosts, listLivePosts } from "@/lib/cms/public";
+import { categoriesWithPosts, listLivePosts } from "@/lib/posts";
 import { LD_ID, abs, breadcrumbLd, ldJson, pageMeta } from "@/lib/seo";
 
 type Search = { q?: string; category?: string; tag?: string; page?: string };

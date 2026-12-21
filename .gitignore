@@ -6,9 +6,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 
-# Prisma generated client
-/lib/generated/
-
-# CMS data: SQLite database + uploaded images (back this folder up)
+# Old CMS database folder (no longer used; never commit it)
 /data/
 gsc-service-account*.json

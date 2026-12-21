@@ -2,17 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PostArticle } from "@/components/PostArticle";
-import { getLivePost, relatedPosts } from "@/lib/cms/public";
+import { getLivePost, liveSlugs, relatedPosts } from "@/lib/posts";
 import { ogCardUrl } from "@/lib/seo";
 
-/* Blog articles come from the database. Pages are cached and refreshed
-   at most every 60 s (and immediately when a post is saved in the admin),
-   which is also how scheduled posts appear on time. */
+/* Blog articles come from the code in lib/posts/. Every live post is built
+   ahead of time; pages re-check every 60 s so a post dated in the future
+   appears on its day without a new deploy. */
 export const revalidate = 60;
 
-// Build no pages ahead of time; each article is rendered on first visit, then cached.
 export function generateStaticParams() {
-  return [];
+  return liveSlugs().map((slug) => ({ slug }));
 }
 
 const load = cache((slug: string) => getLivePost(slug));

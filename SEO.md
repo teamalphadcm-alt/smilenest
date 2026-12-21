@@ -17,17 +17,17 @@ what still has to be done by hand. All business facts come from
 | `/sitemap-blog.xml` | `/blog` + every live, indexable post | 〃 |
 | `/sitemap-images.xml` | Important images, attached to the page they appear on | 〃 |
 | `/sitemap-categories.xml` | Blog category pages (`/blog?category=…`) that have live posts | 〃 |
-| `/robots.txt` | Allows everything public; blocks `/admin` and `/api/` | `app/robots.ts` |
+| `/robots.txt` | Allows the whole site | `app/robots.ts` |
 | `/llms.txt` | Plain-text summary of the clinic for AI assistants | `app/llms.txt/route.ts` |
 | `/site-map` | Human-readable site map (linked in the footer) | `app/site-map/page.tsx` |
 
-* Sitemaps and `llms.txt` refresh at most once a minute. Publishing, editing or
-  deleting a post refreshes them straight away (`lib/cms/revalidate.ts`).
-* Drafts, future scheduled posts, posts marked *noindex*, admin pages, blog
-  search results and tag filters are never listed.
+* Sitemaps and `llms.txt` update with every deploy, and re-check once a
+  minute so a post dated in the future appears on its day.
+* Drafts, future-dated posts, posts marked `noindex`, blog search results and
+  tag filters are never listed.
 * **`lastmod` for fixed pages** comes from `CONTENT_UPDATED` in `lib/seo.ts`.
   Update that date when you change page text in `lib/data.ts`. Blog dates come
-  from the database automatically.
+  from each post's `date` / `updated` in `lib/posts/`.
 
 ## 2. What's on every page
 
@@ -59,8 +59,9 @@ what still has to be done by hand. All business facts come from
 
 1. **HTML tag (recommended):** in Search Console choose *URL prefix*, enter
    `https://www.smilenestclinic.com`, choose **HTML tag** and copy only the
-   `content="…"` value. On the server, set
-   `GOOGLE_SITE_VERIFICATION="that value"` and rebuild (`npm run build`).
+   `content="…"` value. In Vercel → Settings →
+   Environment Variables, set `GOOGLE_SITE_VERIFICATION="that value"` and
+   redeploy.
    The tag is added to every page. Then click **Verify**.
 2. **HTML file:** download Google's `google….html` file and put it in
    `public/`. It is served at the site root. Then click **Verify**.
@@ -80,32 +81,11 @@ can import the site from Search Console.
    **Core Web Vitals** every week or two.
 4. Test structured data at <https://search.google.com/test/rich-results>.
 
-### Optional: submit from the command line
-
-`npm run gsc:submit` submits the sitemap index through the Search Console API
-and prints the status of each sitemap. One-time setup:
-
-1. In Google Cloud Console, create a project, enable the **Google Search
-   Console API**, then create a **service account** and download its JSON key.
-2. In Search Console → *Settings → Users and permissions*, add the service
-   account's email as an **Owner**.
-3. On the server (never in the repository or a `NEXT_PUBLIC_` variable), set:
-   * `GSC_SITE_URL="sc-domain:smilenestclinic.com"` (or
-     `https://www.smilenestclinic.com/`)
-   * `GSC_SERVICE_ACCOUNT_FILE="/secure/path/key.json"`
-
-   `gsc-service-account*.json` is already git-ignored.
-
 ## 4. Cookies
 
-The website shows no cookie banner and sets no tracking cookies. The only
-cookie it sets is `sn_admin_session`, which keeps clinic staff signed in to
-`/admin`. The Google Map on `/contact` and `/dentist-in-whitefield` is a Google
+The website shows no cookie banner and sets no cookies of its own. The Google Map on `/contact` and `/dentist-in-whitefield` is a Google
 embed and loads straight away; Google may set its own cookies when it does.
 
-The old `CookieConsent` database table (migration
-`20261205160441_cookie_consent`) is no longer used and has been left in place
-so no data is deleted.
 
 ## 5. Local SEO, articles, keywords and backlinks
 
@@ -123,65 +103,30 @@ so no data is deleted.
   * `seo/keyword-mapping.csv`: one primary page per cluster.
   * `seo/keyword-priority-report.md`: priorities, cannibalization rules,
     blocked items and content gaps.
-  * Search volume and difficulty stay blank until filled from a named source
-    (`npm run seo:volumes`).
+  * Search volume and difficulty stay blank until filled from a named source.
 
-### Articles by a non-dentist author
+### Blog posts (no database)
 
-* Authors are listed in `AUTHORS` in `lib/data.ts`: the two dentists plus
-  Sathyabhushan M N (Digital Marketer).
-* When the author isn't a dentist, the server **refuses to publish** (including
-  through "Publish now") until a SmileNest dentist is chosen under
-  **Medically reviewed by**.
-* The review date is recorded automatically. The article shows "Medically
-  reviewed by …", and the structured data adds `reviewedBy` and
-  `lastReviewed`.
-* The four SEO articles live in `prisma/seo-articles.ts` and are imported as
-  drafts with `npm run seo:articles`:
-  * `/blog/best-dental-clinic-in-whitefield-how-to-choose`
-  * `/blog/dental-treatments-in-whitefield-guide`
-  * `/blog/dental-care-habits-healthy-teeth-gums`
-  * `/blog/root-canal-treatment-explained`
-* They link to each other, so **publish all four together** after the
-  dentist's review. They then appear on `/blog`, in `sitemap-blog.xml` and in
-  `llms.txt` automatically.
+* Every post is code in `lib/posts/` (`guides-2027.ts`, `originals.ts`,
+  `drafts.ts`; field notes in `types.ts`). Add or edit a post there and push:
+  the deploy shows exactly what is in the files.
+* Authors are listed in `AUTHORS` in `lib/data.ts`: the two dentists,
+  Sathyabhushan M N (Digital Marketer) and Gunasheela HM (Website Developer).
+  An article by a non-dentist needs `reviewerName` (a SmileNest dentist); the
+  article then shows "Medically reviewed by …" and the structured data adds
+  `reviewedBy` and `lastReviewed`.
+* `status: "draft"` keeps a post off the site. A `date` in the future keeps
+  it hidden until that day.
+* The four SEO articles in `lib/posts/drafts.ts` are drafts awaiting a
+  dentist's review. They link to each other, so **publish all four
+  together** (instructions at the top of that file).
 * An H2 "Frequently asked questions" followed by H3 questions in any article
   becomes `FAQPage` structured data automatically.
+* Images go in `public/images/blog/` (WebP preferred).
 
-## 6. Ranking dashboard and Search Console data
+## 6. Requesting indexing
 
-**Admin → SEO** (`/admin/seo`):
-
-* The 100 keywords sorted into **Top 3, Top 10, Top 20, Top 50, Not ranking
-  and Not yet tracked** buckets.
-* For each keyword: current and previous position, change, target, volume,
-  location, last checked and a trend line.
-* A separate **Search Console** table with clicks, impressions, CTR and average
-  position. Average position is Google's impression-weighted average, not a
-  rank-tracker position.
-
-**Admin → SEO → Indexing report** shows Google's own index status for every
-sitemap URL, plus the sitemap processing status.
-
-| Command | What it does | Needs |
-| --- | --- | --- |
-| `npm run seo:keywords` | Load or refresh keywords from `seo/keyword-research.csv` | — |
-| `npm run seo:volumes` | Search volume (Google Ads data, Bengaluru) and difficulty, with source recorded | DataForSEO |
-| `npm run seo:rank` | Google organic and local-pack positions (Bengaluru, mobile, top 100), stored as history | DataForSEO |
-| `npm run gsc:submit` | Submit `/sitemap.xml` and record each sitemap's processing status | Search Console |
-| `npm run gsc:sync` | Clicks, impressions, CTR and average position for tracked keywords (last 28 days) | Search Console |
-| `npm run gsc:inspect` | URL Inspection API for every sitemap URL (quota 2,000 a day), stored with timestamp | Search Console |
-| `npm run seo:report` | Writes `seo/indexing-report.md` / `.csv` and `seo/reports/<date>.md` (add `-- --base=http://localhost:3000` to check a local build) | — |
-| `npm run seo:weekly` | All of the above in order | both |
-
-* **Weekly schedule (server cron):** for example
-  `0 6 * * 1 cd /path/to/site && npm run seo:weekly`.
-* **DataForSEO:** <https://dataforseo.com>. It's a paid API that complies with
-  Google's terms; Google results are never scraped directly. Set
-  `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD`, and optionally
-  `DATAFORSEO_LOCATION` (default "Bengaluru,Karnataka,India"). Expect roughly
-  100 SERP requests per weekly rank check.
-* **Request indexing:** Google offers no public API for this for ordinary
+* Google offers no public API for this for ordinary
   pages; the Indexing API is only for job postings and livestreams. Use
   **URL Inspection → Request indexing** in Search Console for important new
   pages, within its daily limit. Sitemap submission helps discovery but

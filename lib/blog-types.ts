@@ -1,6 +1,5 @@
 /* Shape of a blog post as the public UI needs it for cards and lists.
-   Kept separate from any data source so cards work with static posts
-   and with posts loaded from the CMS database alike. */
+   Built from the posts in lib/posts/. */
 
 export type PostSummary = {
   slug: string;

@@ -1,6 +1,6 @@
 import "server-only";
 import { GALLERY, GALLERY_PHOTOS, IMG, SERVICES, TEAM } from "@/lib/data";
-import { sitemapCategories, sitemapPosts } from "@/lib/cms/public";
+import { sitemapCategories, sitemapPosts } from "@/lib/posts";
 import { CONTENT_UPDATED, abs } from "@/lib/seo";
 import { LOCATIONS } from "@/lib/content/locations";
 import { doctorPath } from "@/lib/schema";

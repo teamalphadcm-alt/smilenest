@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion";
 import { SERVICES, SITE, TEAM } from "@/lib/data";
 import { LOCATION_LINKS } from "@/lib/content/location-list";
 import { doctorPath } from "@/lib/schema";
-import { sitemapCategories, sitemapPosts } from "@/lib/cms/public";
+import { sitemapCategories, sitemapPosts } from "@/lib/posts";
 
 /* Human-readable site map — every page on one screen, for visitors (the
    XML version for search engines is /sitemap.xml). */
